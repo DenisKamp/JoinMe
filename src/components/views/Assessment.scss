@@ -1,0 +1,14 @@
+div.moduleCard {
+  width: 250px;
+  border: 1px solid lightgray;
+
+  border-radius: 5px;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  &:hover {
+   // transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    border-color: #005a9e;
+    transform: translateY(-5px);
+  }
+}

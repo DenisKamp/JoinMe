@@ -3,6 +3,7 @@ import Home from './components/views/Home.jsx';
 import Module from './components/views/Module.jsx';
 import Student from './components/views/Student.jsx';
 import Layout from './components/layout/Layout.jsx';
+import Assessment from './components/views/Assessment.jsx';
 import PageNotFound from './components/views/404.jsx';
 
 
@@ -14,7 +15,8 @@ function App() {
       <Layout loggedInUser={loggedInUser}>
         <Routes>
           <Route path = "/" element = {<Home />} />
-          <Route path = "/module" element = {<Module />} />
+         <Route path = "/module" element = {<Module />} />
+         <Route path = "/assessment" element = {<Assessment />} />
           <Route path = "/student" element = {<Student />} />
           <Route path="/*" element={<PageNotFound/>} />
         </Routes>  

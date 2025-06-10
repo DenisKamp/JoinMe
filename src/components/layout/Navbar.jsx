@@ -13,6 +13,9 @@ function Navbar(){
         <div className="navItem">
           <NavLink to='/student'>Students</ NavLink>
         </div>
+                <div className="navItem">
+          <NavLink to='/assessment'>Assessment</ NavLink>
+        </div>
    </nav>);
 }
 
