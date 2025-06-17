@@ -8,6 +8,7 @@ import PageNotFound from './components/views/404.jsx';
 
 //commit test 1.0 - github desktop
 //my comment
+//another comment
 function App() {
   const loggedInUser= 'Steve';
   return (
