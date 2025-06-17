@@ -5,7 +5,7 @@ import "./Student.scss";
 function Student() {
   // Initialisation....................
   const apiURL = "https://softwarehub.uk/unibase/api";
-  const myGroupEndpoint = `${apiURL}/Users/Student`;
+  const myGroupEndpoint = `${apiURL}/Users/Student?orderby=UserLastname`;
   // State.............................
 
   const [students, setStudents] = useState(null);

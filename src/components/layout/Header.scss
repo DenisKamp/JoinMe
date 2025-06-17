@@ -1,7 +1,13 @@
 header{
     padding:0 5px;
-    background: Black;
+    background: rgb(183, 187, 190);
+    display: grid;
+    justify-content: center;
 
-    h1 {color:white;}
-    p.welcome{color:limegreen;}
+    h1 {
+        color:rgb(0, 132, 255);
+    }
+    p.welcome{
+        color:rgb(0, 132, 255);
+    }
 }

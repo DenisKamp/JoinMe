@@ -9,7 +9,7 @@ import PageNotFound from './components/views/404.jsx';
 
 
 function App() {
-  const loggedInUser= 'cat';
+  const loggedInUser= 'Steve';
   return (
     <BrowserRouter>
       <Layout loggedInUser={loggedInUser}>
