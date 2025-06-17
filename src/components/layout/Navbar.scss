@@ -8,7 +8,8 @@ nav {
   div.navItem a {
     color: White;
     text-decoration: none;
-  
+    font-size: large;
+    font-weight: bold;
     &:hover {
       color: Black;
     }

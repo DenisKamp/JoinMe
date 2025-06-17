@@ -1,4 +1,5 @@
 import {Card, CardContainer} from '../UI/Card.jsx';
+import Assessment from './Assessment.jsx';
 import './Module.scss';
 const modulelist = [
     {
@@ -99,6 +100,7 @@ function Modules(){
           <p>{module.ModuleCode}</p>
           <p>{module.ModuleName}</p>     
           <img src = {module.ModuleImageURL}/>
+          <button className='cardButton' >View Assessment</button>
          </Card>
         </div>
           )
