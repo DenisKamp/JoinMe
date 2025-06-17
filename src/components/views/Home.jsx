@@ -1,7 +1,7 @@
 import './Home.scss';
 function Home() {
     return(
-        <p>Homepage</p>  
+        <p>Homepage 1</p>  
     );
 }
 
