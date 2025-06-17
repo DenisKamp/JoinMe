@@ -8,7 +8,7 @@ function Assessment() {
   const AssessmentEndpoint = `${apiURL}/assessments`;
  
   const assessment1 ={
-    "AssessmentName": "Topic 1 Number Systems and Binary Logic",
+    "AssessmentName": "Topic 1 Numbr Systems and Binary Logic",
     "AssessmentPercentage": 8,
     "AssessmentPublishdate": "2022-10-01T10:00:00.000Z",
     "AssessmentSubmissiondate": "2022-10-02T19:00:00.000Z",
