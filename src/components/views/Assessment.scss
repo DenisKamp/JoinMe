@@ -12,14 +12,11 @@
 }
 div.moduleCard {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: left; // Align items to the left
+  width:90%;
   border: 1px solid lightgray;
   margin: 10px;
   padding:10px;
   border-radius: 5px;
-  text-align: center;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   &:hover {
    // transform: translateY(-5px);
@@ -28,6 +25,7 @@ div.moduleCard {
     transform: translateY(-5px);
   }
   .assessmentName {
+    flex:1;
     text-align: left; // Align the title text to the left
     margin-bottom: 10px;
   }
