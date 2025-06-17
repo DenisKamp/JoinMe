@@ -7,6 +7,7 @@ import Assessment from './components/views/Assessment.jsx';
 import PageNotFound from './components/views/404.jsx';
 
 //commit test 1.0 - github desktop
+//my comment
 function App() {
   const loggedInUser= 'Steve';
   return (
