@@ -1,3 +1,16 @@
 div.studentCard{
     width:150px;
   }
+div.StudentListPagination a{
+
+ display: inline-block;
+ border: 1px solid #ddd;
+ color: black;
+  float: left;
+  padding: 8px 16px;
+  text-decoration: none;
+}
+div.StudentListPagination a:hover:not(.active) {
+  background-color: #4d74e0;
+  border-radius: 5px;
+}
