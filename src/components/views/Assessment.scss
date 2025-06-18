@@ -10,7 +10,10 @@
     border: 2px solid #0d0000;
     background-color: rgb(178, 192, 236);
 }
-div.moduleCard {
+div.moduleCard{
+    width:250px;
+}
+div.assessmentCard {
   display: flex;
   width:90%;
   border: 1px solid lightgray;

@@ -47,7 +47,7 @@ function Assessment() {
       
             {assessments.map((assessment) => {
               return (
-                <div className="moduleCard" key={assessment.AssessmentID}>
+                <div className="assessmentCard" key={assessment.AssessmentID}>
                   <p className="assessmentName">{assessment.AssessmentName}</p>
                 <button className="Groupbtn">Groupwork</button>
                 <button className="Managebtn">Manage</button>
