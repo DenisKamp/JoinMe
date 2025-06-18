@@ -10,9 +10,7 @@
     border: 2px solid #0d0000;
     background-color: rgb(178, 192, 236);
 }
-div.moduleCard{
-    width:250px;
-}
+
 div.assessmentCard {
   display: flex;
   width:90%;
@@ -22,7 +20,7 @@ div.assessmentCard {
   border-radius: 5px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   &:hover {
-   // transform: translateY(-5px);
+  
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
     border-color: #005a9e;
     transform: translateY(-5px);
