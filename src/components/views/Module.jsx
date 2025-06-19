@@ -1,6 +1,7 @@
 import {Card, CardContainer} from '../UI/Card.jsx';
 import './Module.scss';
 import { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 
 function Modules()
 {
@@ -36,7 +37,7 @@ return (
                 <p>{module.ModuleCode}</p>
                 <p>{module.ModuleName}</p>
                 <img src={module.ModuleImageURL} />
-                <button className="cardButton">View Assessment</button>
+                <NavLink to="/assessment" className="cardButton">View Assessment</NavLink>
               </Card>
             </div>
           );

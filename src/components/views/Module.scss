@@ -1,7 +1,27 @@
 div.moduleCard{
     width:250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
   &:hover {
     transform: translateY(-5px);
+  }
+}
+.cardButton {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 5px;
+  background-color: #9BBCF0; 
+  color: white;
+  text-align: center;
+  text-decoration: none; 
+  border: none;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: #4a8efb; 
   }
 }
