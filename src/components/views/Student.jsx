@@ -20,12 +20,8 @@ function Student() {
   }, [myGroupEndpoint]);
 
   // Handlers..........................
-  const handleAdd = (student) => {
-    student.UserID = Math.floor(10000 * Math.random());
-
-    setStudents([...students, newStudent]);
-    console.log(`Length of students : ${students.length}`);
-  };
+ 
+  
   // View..............................
 
   return (
