@@ -1,19 +1,21 @@
 import { useState, useEffect } from "react";
 import { Card, CardContainer } from "../UI/Card.jsx";
 import "./Assessment.scss";
+import { NavLink } from "react-router-dom";
 
 function Assessment() {
   //Initalisation
   const apiURL = "https://softwarehub.uk/unibase/api";
   const AssessmentEndpoint = `${apiURL}/assessments`;
- 
-  const assessment1 ={
-    "AssessmentName": "Topic 1 Numbr Systems and Binary Logic",
-    "AssessmentPercentage": 8,
-    "AssessmentPublishdate": "2022-10-01T10:00:00.000Z",
-    "AssessmentSubmissiondate": "2022-10-02T19:00:00.000Z",
-    "AssessmentFeedbackdate": null,
-    "AssessmentBriefURL": "https://canvas.kingston.ac.uk/courses/23318/quizzes/39047",
+
+  const assessment1 = {
+    AssessmentName: "Topic 1 Numbr Systems and Binary Logic",
+    AssessmentPercentage: 8,
+    AssessmentPublishdate: "2022-10-01T10:00:00.000Z",
+    AssessmentSubmissiondate: "2022-10-02T19:00:00.000Z",
+    AssessmentFeedbackdate: null,
+    AssessmentBriefURL:
+      "https://canvas.kingston.ac.uk/courses/23318/quizzes/39047",
   };
   //State
   const [assessments, setAssessments] = useState(null);
@@ -39,22 +41,30 @@ function Assessment() {
   return (
     <>
       <h1>Assessments</h1>
-      <button className="Addassessmentbtn" onClick={()=>handleAdd(assessment1)}>Add Assessment</button>
+      <NavLink
+        to="/home"
+        className="Addassessmentbtn"
+        onClick={() => handleAdd(assessment1)}
+      >
+        Add Assessment
+      </NavLink>
       {!assessments ? (
         <p>Loading...</p>
       ) : (
         <>
-      
-            {assessments.map((assessment) => {
-              return (
-                <div className="assessmentCard" key={assessment.AssessmentID}>
-                  <p className="assessmentName">{assessment.AssessmentName}</p>
-                <button className="Groupbtn">Groupwork</button>
-                <button className="Managebtn">Manage</button>
-                </div>
-              );
-            })}
-                
+          {assessments.map((assessment) => {
+            return (
+              <div className="assessmentCard" key={assessment.AssessmentID}>
+                <p className="assessmentName">{assessment.AssessmentName}</p>
+                <NavLink to="Home" className="Groupbtn">
+                  Groupwork
+                </NavLink>
+                <NavLink to="Home" button className="Managebtn">
+                  Manage
+                </NavLink>
+              </div>
+            );
+          })}
         </>
       )}
     </>
