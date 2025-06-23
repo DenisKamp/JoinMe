@@ -1,8 +1,13 @@
 import { useState, useEffect } from "react";
 import { Card, CardContainer } from "../UI/Card.jsx";
+import ReactPaginate from "react-paginate";
+
 import "./Student.scss";
 
 function Student() {
+  const [page, setPage] = useState(1);
+  const ItemsperPage = 24;
+
   // Initialisation....................
   const apiURL = "https://softwarehub.uk/unibase/api";
   const myGroupEndpoint = `${apiURL}/Users/Student?orderby=UserLastname`;
@@ -19,9 +24,18 @@ function Student() {
     apiGet(myGroupEndpoint);
   }, [myGroupEndpoint]);
 
+  //calculating the total Pages needed
+  const pageCount = students ? Math.ceil(students.length / ItemsperPage) : 0;
+  const paginatedData = students
+    ? students.slice((page - 1) * ItemsperPage, page * ItemsperPage)
+    : [];
+
+  const handlePageClick = (selectedItem) => {
+    setPage(selectedItem.selected + 1);
+  };
+
   // Handlers..........................
- 
-  
+
   // View..............................
 
   return (
@@ -32,7 +46,7 @@ function Student() {
       ) : (
         <>
           <CardContainer>
-            {students.map((student) => {
+            {paginatedData.map((student) => {
               return (
                 <div className="studentCard" key={student.UserEmail}>
                   <div>
@@ -43,16 +57,16 @@ function Student() {
               );
             })}
           </CardContainer>
-          <div className="StudentListPagination">
-            <a href="#">&laquo;</a>
-            <a href="#">1</a>
-            <a href="#">2</a>
-            <a href="#">3</a>
-            <a href="#">4</a>
-            <a href="#">5</a>
-            <a href="#">6</a>
-            <a href="#">&raquo;</a>
-          </div>
+
+          <ReactPaginate
+            className="StudentPagination"
+            previousLabel={"< Prev"}
+            nextLabel={"Next >"}
+            breakLabel={"..."}
+            pageCount={pageCount}
+            pageRangeDisplayed={3}
+            onPageChange={handlePageClick}
+          />
         </>
       )}
     </>
