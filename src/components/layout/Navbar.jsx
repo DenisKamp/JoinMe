@@ -5,16 +5,10 @@ function Navbar() {
   return (
     <nav>
       <div className="navItem">
-        <NavLink to="/">Home</NavLink>
+        <NavLink to="/module">Staff View</NavLink>
       </div>
       <div className="navItem">
-        <NavLink to="/module">Modules</NavLink>
-      </div>
-      <div className="navItem">
-        <NavLink to="/student">Students</NavLink>
-      </div>
-      <div className="navItem">
-        <NavLink to="/assessment">Assessment</NavLink>
+        <NavLink to="/assessment">Student View</NavLink>
       </div>
     </nav>
   );
