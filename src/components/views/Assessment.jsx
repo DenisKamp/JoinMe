@@ -42,7 +42,7 @@ function Assessment() {
     <>
       <h1>Assessments</h1>
       <NavLink
-        to="/home"
+        to="/"
         className="Addassessmentbtn"
         onClick={() => handleAdd(assessment1)}
       >
@@ -56,10 +56,10 @@ function Assessment() {
             return (
               <div className="assessmentCard" key={assessment.AssessmentID}>
                 <p className="assessmentName">{assessment.AssessmentName}</p>
-                <NavLink to="Home" className="Groupbtn">
+                <NavLink to="/" className="Groupbtn">
                   Groupwork
                 </NavLink>
-                <NavLink to="Home" button className="Managebtn">
+                <NavLink to="/" button className="Managebtn">
                   Manage
                 </NavLink>
               </div>
