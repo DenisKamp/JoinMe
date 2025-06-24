@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
 import { Card, CardContainer } from "../UI/Card.jsx";
 import ReactPaginate from "react-paginate";
+import { SearchBar } from "../UI/SearchBar.jsx";
+import { SearchResultsList } from "../UI/SearchResultsList.jsx";
 
 import "./Student.scss";
 
 function Student() {
   const [page, setPage] = useState(1);
   const ItemsperPage = 24;
+  const [results, setResults] = useState(null);
 
   // Initialisation....................
   const apiURL = "https://softwarehub.uk/unibase/api";
@@ -40,11 +43,19 @@ function Student() {
 
   return (
     <>
-      <h1>Students</h1>
       {!students ? (
         <p>Loading...</p>
       ) : (
         <>
+          <div className="App">
+            <div className="search-bar-container">
+              <SearchBar setResults={setResults} />
+              {results && results.length > 0 && (
+                <SearchResultsList results={results} />
+              )}
+            </div>
+          </div>
+          <h1>Students</h1>
           <CardContainer>
             {paginatedData.map((student) => {
               return (
@@ -52,6 +63,7 @@ function Student() {
                   <div>
                     <p>{student.UserEmail.substring(0, 8)}</p>
                     <p>{`${student.UserFirstname} ${student.UserLastname}`}</p>
+                    <img src={student.UserImageURL} />
                   </div>
                 </div>
               );
