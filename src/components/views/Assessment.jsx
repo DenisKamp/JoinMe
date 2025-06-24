@@ -1,24 +1,19 @@
 import { useState, useEffect } from "react";
-import { Card, CardContainer } from "../UI/Card.jsx";
+import Action from "../UI/Actions.jsx";
+import AssessmentForm from "../entity/assessment/AssessmentForm.jsx";
 import "./Assessment.scss";
 import { NavLink } from "react-router-dom";
 
 function Assessment() {
   //Initalisation
+
   const apiURL = "https://softwarehub.uk/unibase/api";
   const AssessmentEndpoint = `${apiURL}/assessments`;
-
-  const assessment1 = {
-    AssessmentName: "Topic 1 Numbr Systems and Binary Logic",
-    AssessmentPercentage: 8,
-    AssessmentPublishdate: "2022-10-01T10:00:00.000Z",
-    AssessmentSubmissiondate: "2022-10-02T19:00:00.000Z",
-    AssessmentFeedbackdate: null,
-    AssessmentBriefURL:
-      "https://canvas.kingston.ac.uk/courses/23318/quizzes/39047",
-  };
+  
   //State
   const [assessments, setAssessments] = useState(null);
+    const [showForm, setShowForm] = useState(false);
+
   const apiGet = async (AssessmentEndpoint) => {
     const response = await fetch(AssessmentEndpoint);
     const result = await response.json();
@@ -31,23 +26,23 @@ function Assessment() {
 
   //handlers-----
 
-  const handleAdd = (Assessment) => {
-    Assessment.ID = Math.floor(10000 * Math.random());
-
-    setAssessments([...assessments, assessment1]);
-    console.log(`Length of assessments : ${assessments.length}`);
-  };
+   const handleAdd = () =>setShowForm(true);
+  const handleCancel = () =>setShowForm(false);
+  const handleSuccess = () =>{
+    handleCancel();
+    apiGet(AssessmentEndpoint);
+  }
   //view
   return (
     <>
       <h1>Assessments</h1>
-      <NavLink
-        to="/"
-        className="Addassessmentbtn"
-        onClick={() => handleAdd(assessment1)}
-      >
-        Add Assessment
-      </NavLink>
+       <Action.Tray>
+      {!showForm && <Action.Add showText buttonText = "Add Assessment" onClick={handleAdd}/>}
+     </Action.Tray>
+     {showForm && <AssessmentForm onCancel = {handleCancel} onSuccess={handleSuccess}/>}
+    
+
+      
       {!assessments ? (
         <p>Loading...</p>
       ) : (
