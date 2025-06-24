@@ -57,7 +57,7 @@ function Assessment() {
               <div className="assessmentCard" key={assessment.AssessmentID}>
                 <p className="assessmentName">{assessment.AssessmentName}</p>
                 <NavLink to="/student" className="Groupbtn">
-                  View Assesment
+                  View Students
                 </NavLink>
                 <NavLink to="/" button className="Managebtn">
                   Manage
