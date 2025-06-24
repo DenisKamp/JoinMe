@@ -63,6 +63,7 @@ function Student() {
                   <div>
                     <p>{student.UserEmail.substring(0, 8)}</p>
                     <p>{`${student.UserFirstname} ${student.UserLastname}`}</p>
+                    <img src={student.UserImageURL} />
                   </div>
                 </div>
               );
