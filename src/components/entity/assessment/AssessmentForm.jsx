@@ -107,18 +107,18 @@ function AssessmentForm({ onCancel, onSuccess }) {
             onChange={handleChange}
           />
         </label>
-         <label>
+        <label>
           Module ID
-         <select
+          <select
             name="AssessmentModuleID"
-            value={conformance.js2html["AssessmentModuleID"](assessment.AssessmentModuleID)}
+            value={conformance.js2html["AssessmentModuleID"](
+              assessment.AssessmentModuleID
+            )}
             onChange={handleChange}
           >
-            <option value="0" >
-              None selected
-            </option>
+            <option value="0">None selected</option>
 
-            {[1,2,3,4].map((level) => (
+            {[1, 2, 3, 4].map((level) => (
               <option key={level}>{level}</option>
             ))}
           </select>
@@ -139,22 +139,24 @@ function AssessmentForm({ onCancel, onSuccess }) {
           <input
             type="number"
             name="AssessmentPercentage"
-            value={conformance.js2html["AssessmentPercentage"](assessment.AssessmentPercentage)}
+            value={conformance.js2html["AssessmentPercentage"](
+              assessment.AssessmentPercentage
+            )}
             onChange={handleChange}
           />
         </label>
         <label>
           Assessment Type ID
-       <select
+          <select
             name="AssessmentAssessmenttypeID"
-            value={conformance.js2html["AssessmentAssessmenttypeID"](assessment.AssessmentAssessmenttypeID)}
+            value={conformance.js2html["AssessmentAssessmenttypeID"](
+              assessment.AssessmentAssessmenttypeID
+            )}
             onChange={handleChange}
           >
-            <option value="0" >
-              None selected
-            </option>
+            <option value="0">None selected</option>
 
-            {[1,2,3,4,5].map((level) => (
+            {[1, 2, 3, 4, 5].map((level) => (
               <option key={level}>{level}</option>
             ))}
           </select>
@@ -164,16 +166,20 @@ function AssessmentForm({ onCancel, onSuccess }) {
           <input
             type="url"
             name="AssessmentBriefURL"
-            value={conformance.js2html["AssessmentBriefURL"](assessment.AssessmentBriefURL)}
+            value={conformance.js2html["AssessmentBriefURL"](
+              assessment.AssessmentBriefURL
+            )}
             onChange={handleChange}
           />
         </label>
-         <label>
+        <label>
           Publish Date
           <input
             type="date"
             name="AssessmentPublishdate"
-            value={conformance.js2html["AssessmentPublishdate"](assessment.AssessmentPublishdate)}
+            value={conformance.js2html["AssessmentPublishdate"](
+              assessment.AssessmentPublishdate
+            )}
             onChange={handleChange}
           />
         </label>
@@ -182,16 +188,20 @@ function AssessmentForm({ onCancel, onSuccess }) {
           <input
             type="date"
             name="AssessmentSubmissiondate"
-            value={conformance.js2html["AssessmentSubmissiondate"](assessment.AssessmentSubmissiondate)}
+            value={conformance.js2html["AssessmentSubmissiondate"](
+              assessment.AssessmentSubmissiondate
+            )}
             onChange={handleChange}
           />
         </label>
-         <label>
+        <label>
           Feedback Date
           <input
             type="date"
             name="AssessmentFeedbackdate"
-            value={conformance.js2html["AssessmentFeedbackdate"](assessment.AssessmentFeedbackdate)}
+            value={conformance.js2html["AssessmentFeedbackdate"](
+              assessment.AssessmentFeedbackdate
+            )}
             onChange={handleChange}
           />
         </label>

@@ -1,46 +1,27 @@
-.Addassessmentbtn{
-  display:flex;
-  width: 200px;
-   border-radius: 12px;
-    border: none;
-    padding: 16px 32px;
-    text-align: center;
-    text-decoration: none;
-    margin: 5px 5px;
-    transition-duration: 0.5s;
-    color: rgb(255, 255, 255);
-    background-image: linear-gradient(rgb(128, 205, 128),rgb(16, 169, 16));
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-  &:hover {
-    background-image: none;
-    background-color: rgb(16, 117, 31);
-    transform:scale(110%);
-  }
-}
-
 div.assessmentCard {
   display: flex;
-  width:90%;
+  align-items: center;
+  justify-content: center;
+  width: 90%;
   border: 1px solid lightgray;
-  margin: 10px;
-  padding:10px;
+  margin: 10px auto;
+  padding: 10px;
   border-radius: 5px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   &:hover {
-  
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
     border-color: #005a9e;
     transform: translateY(-5px);
   }
   .assessmentName {
-    flex:1;
+    flex: 1;
     text-align: left; // Align the title text to the left
     margin-bottom: 10px;
   }
 
-  .Groupbtn{
+  .Groupbtn {
     margin-left: 10px;
-   border-radius: 12px;
+    border-radius: 12px;
     border: none;
     padding: 16px 32px;
     text-align: center;
@@ -48,14 +29,14 @@ div.assessmentCard {
     margin: 4px 2px;
     transition-duration: 0.5s;
     color: rgb(255, 255, 255);
-    background-color: #9BBCF0;
+    background-color: #9bbcf0;
     &:hover {
-    background-color: #4a8efb; 
+      background-color: #4a8efb;
+    }
   }
-  }
-  .Managebtn{
+  .Managebtn {
     margin-left: 10px;
-     border-radius: 12px;
+    border-radius: 12px;
     border: none;
     padding: 16px 32px;
     text-align: center;
@@ -63,9 +44,9 @@ div.assessmentCard {
     margin: 4px 2px;
     transition-duration: 0.5s;
     color: rgb(255, 255, 255);
-    background-color: #9BBCF0;
+    background-color: #9bbcf0;
     &:hover {
-    background-color: #4a8efb; 
-  }
+      background-color: #4a8efb;
+    }
   }
 }

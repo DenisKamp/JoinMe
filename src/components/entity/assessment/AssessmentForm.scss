@@ -1,52 +1,79 @@
-$BorderGrey: rgb(142, 142, 142);
+$color-primary: #29e7cd; 
+$color-primary-dark: darken($color-primary, 10%);
+$color-text: #333;
+$color-border: #005a9e; 
+$color-border-focus: $color-primary-dark;
+$color-background: #ffffff;
+$color-label: #555555;
+$input-padding: 5px;
+$border-radius: 4px;
+$form-gap: 24px;
+$transition-speed: 0.2s;
 
-div.assessmentForm {
-  width: 100%;
-  padding: 20px;
-  border: 1px solid $BorderGrey;
+.assessmentForm { 
+  width: 80%;
+   margin-left: auto;
+  margin-right: auto;
+  justify-content: center;
+  align-items: center;
+  padding: $form-gap;
+  border: 1px solid $color-border;
+  border-radius: $border-radius * 2; 
+  background-color: #f9f9f9; 
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: $form-gap;
 
-  div.FormTray {
+  .FormTray {
     width: 100%;
+    display: grid;
+    grid-template-columns: 1fr; 
+    gap: 20px; 
+  }
 
-    label,
-    input,
-    select {
-      display: block;
-      width: 100%;
+  
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px; 
+  }
+
+  label {
+    display: block;
+    color: $color-label;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: color $transition-speed ease;
+  }
+
+  input,
+  select {
+    display: block;
+    padding: $input-padding;
+    font-size: 1rem;
+    color: $color-text;
+    background-color: $color-background;
+    border: 1px solid $color-border;
+    border-radius: $border-radius;
+    
+    transition: border-color $transition-speed ease, box-shadow $transition-speed ease;
+
+    
+    &:focus {
+      outline: none;
     }
+  }
 
-      select,
-      input {
-        width: 100%;
-        padding: 3px;
-        margin: 1px 0;
-        font-size: 100%;
-        border-radius: 0px;
-        border: 1px solid $BorderGrey;
-        background: white;
-      }
-        &:hover,
-        &:focus {
-          outline-width: 1px;
-          outline-style: solid;
-          border-width: 1px;
-          border-style: solid;
-        }
 
-        &:hover {
-          border-color: $BorderGrey;
-          outline-color: $BorderGrey;
-        }
-
-        $Green: #29e7cd; // Cyan
-        $DarkGreen: darken ($Green, 10%);
-
-        &:focus {
-          border-color: $DarkGreen;
-          outline-color: $DarkGreen;
-        }
-      }
+  .form-group:focus-within {
+    label {
+      color: $color-primary-dark;
+      font-weight: 700;
     }
+    
+    input, select {
+      border-color: $color-border-focus;
+      box-shadow: 0 0 0 3px rgba($color-primary, 0.25);
+    }
+  }
+}
