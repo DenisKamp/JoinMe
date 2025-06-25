@@ -205,17 +205,7 @@ function AssessmentForm({ onCancel, onSuccess }) {
             onChange={handleChange}
           />
         </label>
-        <label>
-          Assessment Description
-          <input
-            type="text"
-            name="AssessmentAssessmenttypeDescription"
-            value={conformance.js2html["AssessmentAssessmenttypeDescription"](
-              assessment.AssessmentAssessmenttypeDescription
-            )}
-            onChange={handleChange}
-          />
-        </label>
+        
       </div>
 
       <Action.Tray>
