@@ -14,7 +14,6 @@ export const SearchResult = ({ result }) => {
       <p>Email: {result.UserEmail}</p>
       <p>Level: {result.UserLevel}</p>
       <p>Year: {result.UserYearName}</p>
-      {/* Add more properties as needed */}
     </div>
   );
 };
