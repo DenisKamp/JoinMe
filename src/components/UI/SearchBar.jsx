@@ -10,12 +10,17 @@ export const SearchBar = ({ setResults }) => {
     fetch("https://softwarehub.uk/unibase/api/Users/Student")
       .then((response) => response.json())
       .then((json) => {
+        const searchTerm = value.toLowerCase();
         const results = json.filter((user) => {
           return (
             value &&
             user &&
-            user.UserFirstname &&
-            user.UserFirstname.toLowerCase().includes(value)
+            (
+            (user.UserFirstname && user.UserFirstname.toLowerCase().includes(searchTerm)) ||
+            (user.UserLastname && user.UserLastname.toLowerCase().includes(searchTerm)) ||
+            (user.UserEmail && user.UserEmail.toLowerCase().includes(searchTerm))
+          )
+
           );
         });
         setResults(results);
