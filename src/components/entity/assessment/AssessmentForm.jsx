@@ -1,7 +1,7 @@
-import "./AssessmentForm.scss";
-import Action from "../../UI/Actions.jsx";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
+import Action from "../../UI/Actions.jsx";
+import "./AssessmentForm.scss";
 
 const initialAssessment = {
   AssessmentName: null,
@@ -12,7 +12,7 @@ const initialAssessment = {
   AssessmentSubmissiondate: null,
   AssessmentFeedbackdate: null,
   AssessmentBriefURL: "",
-  AssessmentAssessmenttypeDescription: null,
+  AssessmenttypeCode: null,
   AssessmentAssessmenttypeID: null,
 };
 function AssessmentForm({ onCancel, onSuccess }) {
@@ -23,7 +23,6 @@ function AssessmentForm({ onCancel, onSuccess }) {
       AssessmentModuleID: (value) => parseInt(value),
       AssessmentModuleName: (value) => (value === "" ? null : value),
       AssessmentPercentage: (value) => parseInt(value),
-      //need to search what we have to do with dates out of pair programming hours.
       AssessmentPublishdate: (value) =>
         value === 0 ? null : new Date(value).toISOString(),
       AssessmentSubmissiondate: (value) =>
@@ -31,8 +30,7 @@ function AssessmentForm({ onCancel, onSuccess }) {
       AssessmentFeedbackdate: (value) =>
         value === 0 ? null : new Date(value).toISOString(),
       AssessmentBriefURL: (value) => (value === "" ? null : value),
-      AssessmentAssessmenttypeDescription: (value) =>
-        value === "" ? null : value,
+      AssessmenttypeCode: (value) => (value === "" ? null : value),
       AssessmentAssessmenttypeID: (value) => parseInt(value),
     },
     js2html: {
@@ -44,23 +42,27 @@ function AssessmentForm({ onCancel, onSuccess }) {
       AssessmentSubmissiondate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentFeedbackdate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentBriefURL: (value) => value || "",
-      AssessmentAssessmenttypeDescription: (value) =>
-        value === null ? "" : value,
-      AssessmentAssessmenttypeID: (value) => value,
+      AssessmenttypeCode: (value) => (value === null ? "" : value),
+      AssessmentAssessmenttypeID: (value) => (value === null ? 0 : value),
     },
   };
   const apiURL = "https://softwarehub.uk/unibase/api";
-
   const postAssessmentEndpoint = `${apiURL}/assessments`;
+  const assessmentTypeEndpoint = `${apiURL}/assessmenttypes`;
 
   //State---------------------------------
   const [assessment, setAssessment] = useState(initialAssessment);
+  const [assesmentTypes, setTypes] = useState(null);
 
-  /*const apiGet = async (endpoint, setState) => {
+  const apiGet = async (endpoint, setState) => {
     const response = await fetch(endpoint);
     const result = await response.json();
     setState(result);
-  };*/
+  };
+
+  useEffect(() => {
+    apiGet(assessmentTypeEndpoint, setTypes);
+  }, [assessmentTypeEndpoint]);
 
   //Posting to the API
   const apiPost = async (endpoint, record) => {
@@ -146,20 +148,29 @@ function AssessmentForm({ onCancel, onSuccess }) {
           />
         </label>
         <label>
-          Assessment Type ID
-          <select
-            name="AssessmentAssessmenttypeID"
-            value={conformance.js2html["AssessmentAssessmenttypeID"](
-              assessment.AssessmentAssessmenttypeID
-            )}
-            onChange={handleChange}
-          >
-            <option value="0">None selected</option>
+          Assessment Type
+          {!assesmentTypes ? (
+            <p>Loading, please wait...</p>
+          ) : (
+            <select
+              name="AssessmentAssessmenttypeID"
+              value={conformance.js2html["AssessmentAssessmenttypeID"](
+                assessment.AssessmentAssessmenttypeID
+              )}
+              onChange={handleChange}
+            >
+              <option value="0">None selected</option>
 
-            {[1, 2, 3, 4, 5].map((level) => (
-              <option key={level}>{level}</option>
-            ))}
-          </select>
+              {assesmentTypes.map((types) => (
+                <option
+                  key={types.AssessmentAssessmenttypeID}
+                  value={types.AssessmentAssessmenttypeID}
+                >
+                  {types.AssessmenttypeCode}
+                </option>
+              ))}
+            </select>
+          )}
         </label>
         <label>
           Brief URL
@@ -205,7 +216,6 @@ function AssessmentForm({ onCancel, onSuccess }) {
             onChange={handleChange}
           />
         </label>
-        
       </div>
 
       <Action.Tray>
@@ -216,7 +226,7 @@ function AssessmentForm({ onCancel, onSuccess }) {
   );
 }
 
-AssessmentForm.protoTypes = {
+AssessmentForm.propTypes = {
   onCancel: PropTypes.func,
   onSuccess: PropTypes.func,
 };
