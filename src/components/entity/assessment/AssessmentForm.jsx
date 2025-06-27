@@ -12,8 +12,7 @@ const initialAssessment = {
   AssessmentSubmissiondate: null,
   AssessmentFeedbackdate: null,
   AssessmentBriefURL: "",
-  AssessmenttypeCode: null,
-  AssessmentAssessmenttypeID: null,
+  AssessmenttypeID: null,
 };
 function AssessmentForm({ onCancel, onSuccess }) {
   //Initialisation--------------------------
@@ -30,8 +29,7 @@ function AssessmentForm({ onCancel, onSuccess }) {
       AssessmentFeedbackdate: (value) =>
         value === 0 ? null : new Date(value).toISOString(),
       AssessmentBriefURL: (value) => (value === "" ? null : value),
-      AssessmenttypeCode: (value) => (value === "" ? null : value),
-      AssessmentAssessmenttypeID: (value) => parseInt(value),
+      AssessmenttypeID: (value) => parseInt(value),
     },
     js2html: {
       AssessmentName: (value) => (value === null ? "" : value),
@@ -42,8 +40,7 @@ function AssessmentForm({ onCancel, onSuccess }) {
       AssessmentSubmissiondate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentFeedbackdate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentBriefURL: (value) => value || "",
-      AssessmenttypeCode: (value) => (value === null ? "" : value),
-      AssessmentAssessmenttypeID: (value) => (value === null ? 0 : value),
+      AssessmenttypeID: (value) => (value === null ? 0 : value),
     },
   };
   const apiURL = "https://softwarehub.uk/unibase/api";
@@ -153,9 +150,9 @@ function AssessmentForm({ onCancel, onSuccess }) {
             <p>Loading, please wait...</p>
           ) : (
             <select
-              name="AssessmentAssessmenttypeID"
-              value={conformance.js2html["AssessmentAssessmenttypeID"](
-                assessment.AssessmentAssessmenttypeID
+              name="AssessmenttypeID"
+              value={conformance.js2html["AssessmenttypeID"](
+                assessment.AssessmenttypeID
               )}
               onChange={handleChange}
             >
@@ -163,10 +160,10 @@ function AssessmentForm({ onCancel, onSuccess }) {
 
               {assesmentTypes.map((types) => (
                 <option
-                  key={types.AssessmentAssessmenttypeID}
-                  value={types.AssessmentAssessmenttypeID}
+                  key={types.AssessmenttypeID}
+                  value={types.AssessmenttypeID}
                 >
-                  {types.AssessmenttypeCode}
+                  {types.AssessmenttypeDescription}
                 </option>
               ))}
             </select>
