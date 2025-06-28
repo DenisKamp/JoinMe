@@ -2,17 +2,18 @@ import { useState, useEffect } from "react";
 import Action from "../UI/Actions.jsx";
 import AssessmentForm from "../entity/assessment/AssessmentForm.jsx";
 import "./Assessment.scss";
-import { NavLink } from "react-router-dom";
+import { NavLink, useParams } from "react-router-dom";
 
 function Assessment() {
   //Initalisation
 
   const apiURL = "https://softwarehub.uk/unibase/api";
   const AssessmentEndpoint = `${apiURL}/assessments`;
-  
+  const { ModuleID } = useParams();
   //State
-  const [assessments, setAssessments] = useState(null);
-    const [showForm, setShowForm] = useState(false);
+  const [assessments, setAssessments] = useState([]);
+  const [filteredAssessment, setFilteredAssessment] = useState([]);
+  const [showForm, setShowForm] = useState(false);
 
   const apiGet = async (AssessmentEndpoint) => {
     const response = await fetch(AssessmentEndpoint);
@@ -24,31 +25,45 @@ function Assessment() {
     apiGet(AssessmentEndpoint);
   }, [AssessmentEndpoint]);
 
+  useEffect(() => {
+    if (assessments.length > 0) {
+      const relevantAssessment = assessments.filter(
+        (assessment) => assessment.AssessmentModuleID === parseInt(ModuleID, 10)
+      );
+      setFilteredAssessment(relevantAssessment);
+    }
+  }, [assessments, ModuleID]);
   //handlers-----
 
-   const handleAdd = () =>setShowForm(true);
-  const handleCancel = () =>setShowForm(false);
-  const handleSuccess = () =>{
+  const handleAdd = () => setShowForm(true);
+  const handleCancel = () => setShowForm(false);
+  const handleSuccess = () => {
     handleCancel();
     apiGet(AssessmentEndpoint);
-  }
+  };
   //view
   return (
     <>
       <h1>Assessments</h1>
-       <Action.Tray>
-      {!showForm && <Action.Add showText buttonText = "Add Assessment" onClick={handleAdd}/>}
-     </Action.Tray>
-     {showForm && <AssessmentForm onCancel = {handleCancel} onSuccess={handleSuccess}/>}
-    
+      <Action.Tray>
+        {!showForm && (
+          <Action.Add
+            showText
+            buttonText="Add Assessment"
+            onClick={handleAdd}
+          />
+        )}
+      </Action.Tray>
+      {showForm && (
+        <AssessmentForm onCancel={handleCancel} onSuccess={handleSuccess} />
+      )}
 
-      
       {!assessments ? (
         <p>Loading...</p>
       ) : (
         <>
-          {assessments.map((assessment) => {
-            return (
+          {filteredAssessment.length > 0 ? (
+            filteredAssessment.map((assessment) => (
               <div className="assessmentCard" key={assessment.AssessmentID}>
                 <p className="assessmentName">{assessment.AssessmentName}</p>
                 <NavLink to="/student" className="ViewStudentBtn">
@@ -58,8 +73,10 @@ function Assessment() {
                   Manage
                 </NavLink>
               </div>
-            );
-          })}
+            ))
+          ) : (
+            <p>No assessment found for this module</p>
+          )}
         </>
       )}
     </>

@@ -17,7 +17,7 @@ function App() {
         <Routes>
           <Route path = "/" element = {<Home />} />
          <Route path = "/module" element = {<Module />} />
-         <Route path = "/assessment" element = {<Assessment />} />
+         <Route path = "/assessment/:ModuleID" element = {<Assessment />} />
           <Route path = "/student" element = {<Student />} />
           <Route path="/*" element={<PageNotFound/>} />
         </Routes>  
