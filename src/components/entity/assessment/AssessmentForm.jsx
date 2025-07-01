@@ -29,7 +29,7 @@ function AssessmentForm({ onCancel, onSuccess }) {
       AssessmentFeedbackdate: (value) =>
         value === 0 ? null : new Date(value).toISOString(),
       AssessmentBriefURL: (value) => (value === "" ? null : value),
-      AssessmenttypeID: (value) => parseInt(value),
+      AssessmentAssessmenttypeID: (value) => parseInt(value),
     },
     js2html: {
       AssessmentName: (value) => (value === null ? "" : value),
@@ -40,7 +40,7 @@ function AssessmentForm({ onCancel, onSuccess }) {
       AssessmentSubmissiondate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentFeedbackdate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentBriefURL: (value) => value || "",
-      AssessmenttypeID: (value) => (value === null ? 0 : value),
+      AssessmentAssessmenttypeID: (value) => (value === null ? 0 : value),
     },
   };
   const apiURL = "https://softwarehub.uk/unibase/api";
@@ -150,9 +150,9 @@ function AssessmentForm({ onCancel, onSuccess }) {
             <p>Loading, please wait...</p>
           ) : (
             <select
-              name="AssessmenttypeID"
-              value={conformance.js2html["AssessmenttypeID"](
-                assessment.AssessmenttypeID
+              name="AssessmentAssessmenttypeID"
+              value={conformance.js2html["AssessmentAssessmenttypeID"](
+                assessment.AssessmentAssessmenttypeID
               )}
               onChange={handleChange}
             >
@@ -160,8 +160,8 @@ function AssessmentForm({ onCancel, onSuccess }) {
 
               {assesmentTypes.map((types) => (
                 <option
-                  key={types.AssessmenttypeID}
-                  value={types.AssessmenttypeID}
+                  key={types.AssessmentAssessmenttypeID}
+                  value={types.AssessmentAssessmenttypeID}
                 >
                   {types.AssessmenttypeDescription}
                 </option>
