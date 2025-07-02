@@ -1,10 +1,16 @@
 import "./Header.scss";
+import {useAuth} from '../auth/useAuth.jsx';
 
-function Header(props) {
+function Header() {
+  const {loggedInUser} = useAuth();
   return (
     <header>
       <h1>JoinMe</h1>
-      <p className="welcome">Welcome {props.loggedInUser}</p>
+      {
+        loggedInUser &&
+      <p className="welcome">Welcome {loggedInUser.UserFirstName}</p>
+      }
+
       <svg
         xmlns="http://www.w3.org/2000/svg"
         fill="none"

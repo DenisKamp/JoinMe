@@ -1,4 +1,5 @@
 
+import PropTypes from 'prop-types';
 import Header from './Header.jsx';
 import Navbar from './Navbar.jsx';
 import Footer from './Footer.jsx';
@@ -20,6 +21,10 @@ function Layout(props) {
             <Footer />
     </div>
     );
-
 }
+
+Layout.propTypes = {
+    children: PropTypes.element,
+};
+
 export default Layout;

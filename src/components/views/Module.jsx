@@ -1,12 +1,16 @@
 import { Card, CardContainer } from "../UI/Card.jsx";
+import {useAuth} from '../auth/useAuth.jsx';
 import "./Module.scss";
-import { useState, useEffect } from "react";
+import { useState, useEffect} from "react";
 import { NavLink } from "react-router-dom";
 
 function Modules() {
   //Initialization--------
+  const {loggedInUser} = useAuth();
   const apiURL = "https://softwarehub.uk/unibase/api";
-  const myGroupEndpoint = `${apiURL}/modules`;
+  const myGroupEndpoint = loggedInUser.UserUserTypeID === 1 
+  ? `${apiURL}/modules/leader/${loggedInUser.UserID}`
+  : `${apiURL}/modules/users/${loggedInUser.UserID}`;
   //State------------------------
   const [modules, setModules] = useState(null);
 

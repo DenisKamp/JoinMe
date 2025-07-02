@@ -1,0 +1,66 @@
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/useAuth.jsx";
+import Action from "../UI/Actions.jsx";
+
+function Login() {
+  // Initialisation ------------------------
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  const student = {
+    UserID: 276,
+    UserFirstName: "Hashim",
+    UserLastName: "Abdallah",
+    UserEmail: "k1083353@kingston.ac.uk",
+    UserRegistered: 0,
+    UserLevel: 4,
+    UserYearID: 1,
+    UserUserTypeID: 2,
+    UserImageURL:
+      "https://images.generated.photos/i2FdynijXNPPeSaLirznug1FKnhzAgyDCLxMOAQuPys/rs:fit:256:256/czM6Ly9pY29uczgu/Z3Bob3Rvcy1wcm9k/LnBob3Rvcy92M18w/NTQ3ODg4LmpwZw.jpg",
+    UserUserTypeName: "Student",
+    UserYearName: "2022-23",
+  };
+
+  const staff = {
+    UserID: 820,
+    UserFirstName: "Graeme",
+    UserLastName: "Jones",
+    UserEmail: "Ku06696@kingston.ac.uk",
+    UserRegistered: 1,
+    UserLevel: 0,
+    UserYearID: null,
+    UserUserTypeID: 1,
+    UserImageURL:
+      "https://images.generated.photos/9D-UqW8aOgfU3O7M_sTFe5VzWI_OT-cGHWWSmKXZY1g/rs:fit:256:256/czM6Ly9pY29uczgu/Z3Bob3Rvcy1wcm9k/LnBob3Rvcy92M18w/NDM2NDY4LmpwZw.jpg",
+    UserUsertypeName: "Staff",
+    UserYearName: null,
+  };
+
+  // State ---------------------------------
+  // Handlers ------------------------------
+
+  const handleStudent = () => {
+    login(student);
+    navigate("/");
+  };
+
+  const handleStaff = () => {
+    login(staff);
+    navigate("/");
+  };
+
+  // View ----------------------------------
+  return (
+    <Action.Tray>
+      <Action.Add
+        showText
+        buttonText="Login as student"
+        onClick={handleStudent}
+      />
+      <Action.Add showText buttonText="Login as staff" onClick={handleStaff} />
+    </Action.Tray>
+  );
+}
+
+export default Login;
