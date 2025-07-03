@@ -6,13 +6,13 @@ import "./AssessmentForm.scss";
 const initialAssessment = {
   AssessmentName: null,
   AssessmentModuleID: null,
-  AssessmentModuleName: null,
+  //AssessmentModuleName: null,
   AssessmentPercentage: 0,
   AssessmentPublishdate: null,
   AssessmentSubmissiondate: null,
   AssessmentFeedbackdate: null,
   AssessmentBriefURL: "",
-  AssessmenttypeID: null,
+  AssessmentAssessmenttypeID: null,
 };
 function AssessmentForm({ onCancel, onSuccess }) {
   //Initialisation--------------------------
@@ -20,7 +20,7 @@ function AssessmentForm({ onCancel, onSuccess }) {
     html2js: {
       AssessmentName: (value) => (value === "" ? null : value),
       AssessmentModuleID: (value) => parseInt(value),
-      AssessmentModuleName: (value) => (value === "" ? null : value),
+      //AssessmentModuleName: (value) => (value === "" ? null : value),
       AssessmentPercentage: (value) => parseInt(value),
       AssessmentPublishdate: (value) =>
         value === 0 ? null : new Date(value).toISOString(),
@@ -34,7 +34,7 @@ function AssessmentForm({ onCancel, onSuccess }) {
     js2html: {
       AssessmentName: (value) => (value === null ? "" : value),
       AssessmentModuleID: (value) => value,
-      AssessmentModuleName: (value) => (value === null ? "" : value),
+      //AssessmentModuleName: (value) => (value === null ? "" : value),
       AssessmentPercentage: (value) => value || 0,
       AssessmentPublishdate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentSubmissiondate: (value) => (value ? value.split("T")[0] : ""),
@@ -45,10 +45,12 @@ function AssessmentForm({ onCancel, onSuccess }) {
   };
   const apiURL = "https://softwarehub.uk/unibase/api";
   const postAssessmentEndpoint = `${apiURL}/assessments`;
+  const modulesEndpoint = `${apiURL}/modules`;
   const assessmentTypeEndpoint = `${apiURL}/assessmenttypes`;
 
   //State---------------------------------
   const [assessment, setAssessment] = useState(initialAssessment);
+  const [moduleNames, setModule] = useState(null);
   const [assesmentTypes, setTypes] = useState(null);
 
   const apiGet = async (endpoint, setState) => {
@@ -56,6 +58,10 @@ function AssessmentForm({ onCancel, onSuccess }) {
     const result = await response.json();
     setState(result);
   };
+
+  useEffect(() => {
+    apiGet(modulesEndpoint, setModule);
+  }, [modulesEndpoint]);
 
   useEffect(() => {
     apiGet(assessmentTypeEndpoint, setTypes);
@@ -107,32 +113,27 @@ function AssessmentForm({ onCancel, onSuccess }) {
           />
         </label>
         <label>
-          Module ID
-          <select
-            name="AssessmentModuleID"
-            value={conformance.js2html["AssessmentModuleID"](
-              assessment.AssessmentModuleID
-            )}
-            onChange={handleChange}
-          >
-            <option value="0">None selected</option>
-
-            {[1, 2, 3, 4].map((level) => (
-              <option key={level}>{level}</option>
-            ))}
-          </select>
-        </label>
-        <label>
           Module Name
-          <input
-            type="text"
-            name="AssessmentModuleName"
-            value={conformance.js2html["AssessmentModuleName"](
-              assessment.AssessmentModuleName
-            )}
-            onChange={handleChange}
-          />
+          {!moduleNames ? (
+            <p>Loading, please wait...</p>
+          ) : (
+            <select
+              name="AssessmentModuleID"
+              value={conformance.js2html["AssessmentModuleID"](
+                assessment.AssessmentModuleID
+              )}
+              onChange={handleChange}
+            >
+              <option value="0"> None selected</option>
+              {moduleNames.map((module) => (
+                <option key={module.ModuleID} value={module.ModuleID}>
+                  {module.ModuleName}
+                </option>
+              ))}
+            </select>
+          )}
         </label>
+
         <label>
           Assessment Percentage
           <input
@@ -160,8 +161,8 @@ function AssessmentForm({ onCancel, onSuccess }) {
 
               {assesmentTypes.map((types) => (
                 <option
-                  key={types.AssessmentAssessmenttypeID}
-                  value={types.AssessmentAssessmenttypeID}
+                  key={types.AssessmenttypeID}
+                  value={types.AssessmenttypeID}
                 >
                   {types.AssessmenttypeDescription}
                 </option>
