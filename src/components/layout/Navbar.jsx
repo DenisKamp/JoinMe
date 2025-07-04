@@ -14,12 +14,8 @@ function Navbar() {
           <div className="navItem">
             <NavLink to="/module">Modules</NavLink>
           </div>
-          <div className="navItem">
-            <NavLink to="/assessment">Assessments</NavLink>
-          </div>
-          <div className="navItem">
-            <NavLink to="/student">Students</NavLink>
-          </div>
+         
+          
         </>
       )}
       {!loggedInUser ? (
