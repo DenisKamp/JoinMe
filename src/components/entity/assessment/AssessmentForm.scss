@@ -1,7 +1,7 @@
-$color-primary: #29e7cd; 
+$color-primary: #29e7cd;
 $color-primary-dark: darken($color-primary, 10%);
 $color-text: #333;
-$color-border: #005a9e; 
+$color-border: #005a9e;
 $color-border-focus: $color-primary-dark;
 $color-background: #ffffff;
 $color-label: #555555;
@@ -10,33 +10,33 @@ $border-radius: 4px;
 $form-gap: 24px;
 $transition-speed: 0.2s;
 
-.assessmentForm { 
-  width: 100%;
+.assessmentForm {
+  width: 30%;
   margin-left: auto;
   margin-right: auto;
   justify-content: center;
   align-items: center;
   padding: $form-gap;
   border: 1px solid $color-border;
-  border-radius: $border-radius * 2; 
-  background-color: #f9f9f9; 
+  border-radius: $border-radius * 2;
+  //background-color: #f9f9f9;
+  background-image: -moz-radial-gradient(#f9f9f9, #f9f7f7);
   display: flex;
   flex-direction: column;
   gap: $form-gap;
 
   .FormTray {
-  
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr; 
-    gap: 20px; 
+    justify-self: center;
+    grid-template-columns: 1fr;
+    gap: 25px;
   }
 
-  
   .form-group {
     display: flex;
     flex-direction: column;
-    gap: 6px; 
+    gap: 6px;
   }
 
   label {
@@ -50,29 +50,30 @@ $transition-speed: 0.2s;
   input,
   select {
     display: block;
+    width: 100%;
     padding: $input-padding;
     font-size: 1rem;
     color: $color-text;
     background-color: $color-background;
     border: 1px solid $color-border;
     border-radius: $border-radius;
-    
-    transition: border-color $transition-speed ease, box-shadow $transition-speed ease;
 
-    
+    transition: border-color $transition-speed ease,
+      box-shadow $transition-speed ease;
+
     &:focus {
       outline: none;
     }
   }
-
 
   .form-group:focus-within {
     label {
       color: $color-primary-dark;
       font-weight: 700;
     }
-    
-    input, select {
+
+    input,
+    select {
       border-color: $color-border-focus;
       box-shadow: 0 0 0 3px rgba($color-primary, 0.25);
     }
