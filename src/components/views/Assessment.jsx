@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "../auth/useAuth.jsx";
 import Action from "../UI/Actions.jsx";
 import AssessmentForm from "../entity/assessment/AssessmentForm.jsx";
 import "./Assessment.scss";
@@ -6,6 +7,7 @@ import { NavLink, useParams } from "react-router-dom";
 
 function Assessment() {
   //Initalisation
+  const { loggedInUser } = useAuth();
 
   const apiURL = "https://softwarehub.uk/unibase/api";
   const AssessmentEndpoint = `${apiURL}/assessments`;
@@ -45,15 +47,18 @@ function Assessment() {
   return (
     <>
       <h1>Assessments</h1>
-      <Action.Tray>
-        {!showForm && (
-          <Action.Add
-            showText
-            buttonText="Add Assessment"
-            onClick={handleAdd}
-          />
-        )}
-      </Action.Tray>
+      {loggedInUser.UserUserTypeID === 1 && (
+        <Action.Tray>
+          {!showForm && (
+            <Action.Add
+              className={"AddAssessment"}
+              showText
+              buttonText="Add Assessment"
+              onClick={handleAdd}
+            />
+          )}
+        </Action.Tray>
+      )}
       {showForm && (
         <AssessmentForm onCancel={handleCancel} onSuccess={handleSuccess} />
       )}
