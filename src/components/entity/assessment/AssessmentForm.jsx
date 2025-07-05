@@ -217,8 +217,18 @@ function AssessmentForm({ onCancel, onSuccess }) {
       </div>
 
       <Action.Tray>
-        <Action.Submit showText buttonText="Submit" onClick={handleSubmit} />
-        <Action.Cancel showText buttonText="Cancel Form" onClick={onCancel} />
+        <Action.Submit
+          className={"addAssessment"}
+          showText
+          buttonText="Submit"
+          onClick={handleSubmit}
+        />
+        <Action.Cancel
+          className={"cancelAssessment"}
+          showText
+          buttonText="Cancel Form"
+          onClick={onCancel}
+        />
       </Action.Tray>
     </div>
   );

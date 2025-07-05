@@ -51,7 +51,7 @@ function Assessment() {
         <Action.Tray>
           {!showForm && (
             <Action.Add
-              className={"AddAssessment"}
+              className={"addAssessment"}
               showText
               buttonText="Add Assessment"
               onClick={handleAdd}

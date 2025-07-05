@@ -76,9 +76,19 @@ export function Add({
 
 Cancel.propTypes = ActionPropTypes;
 
-export function Cancel({ onClick, showText = false, buttonText = "Cancel" }) {
+export function Cancel({
+  onClick,
+  showText = false,
+  buttonText = "Cancel",
+  className,
+}) {
   return (
-    <Action buttonText={buttonText} onClick={onClick} showText={showText}>
+    <Action
+      buttonText={buttonText}
+      onClick={onClick}
+      showText={showText}
+      className={className}
+    >
       <Icon.Cross />
     </Action>
   );
@@ -188,9 +198,19 @@ export function No({ onClick, showText = false, buttonText = "No" }) {
 
 Submit.propTypes = ActionPropTypes;
 
-export function Submit({ onClick, showText = false, buttonText = "Submit" }) {
+export function Submit({
+  onClick,
+  showText = false,
+  buttonText = "Submit",
+  className,
+}) {
   return (
-    <Action buttonText={buttonText} onClick={onClick} showText={showText}>
+    <Action
+      buttonText={buttonText}
+      onClick={onClick}
+      showText={showText}
+      className={className}
+    >
       <Icon.Tick />
     </Action>
   );
