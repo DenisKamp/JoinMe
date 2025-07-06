@@ -56,6 +56,22 @@ const ActionPropTypes = {
 
 Add.propTypes = ActionPropTypes;
 
+export function DefaultAction({
+  onClick,
+  showText = false,
+  buttonText = "Insert Text",
+  className,
+}) {
+  return (
+    <Action
+      buttonText={buttonText}
+      onClick={onClick}
+      showText={showText}
+      className={className}
+    ></Action>
+  );
+}
+
 export function Add({
   onClick,
   showText = false,
@@ -260,6 +276,7 @@ export function Unsubscribe({
 
 Action.Tray = Tray;
 
+Action.DefaultAction = DefaultAction;
 Action.Add = Add;
 Action.Cancel = Cancel;
 Action.Close = Close;

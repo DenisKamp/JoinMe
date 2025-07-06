@@ -53,12 +53,16 @@ function Login() {
   // View ----------------------------------
   return (
     <Action.Tray>
-      <Action.Add
+      <Action.DefaultAction
         showText
         buttonText="Login as student"
         onClick={handleStudent}
       />
-      <Action.Add showText buttonText="Login as staff" onClick={handleStaff} />
+      <Action.DefaultAction
+        showText
+        buttonText="Login as staff"
+        onClick={handleStaff}
+      />
     </Action.Tray>
   );
 }

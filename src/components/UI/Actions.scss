@@ -12,87 +12,51 @@ div.ActionTray {
   gap: 10px;
 }
 
-.Action.addAssessment {
-  background-color: rgb(105, 190, 105);
-  width: 176px;
-  height: 56px;
-  margin-left: 10px;
-  border-radius: 12px;
-  border: none;
-  padding: 16px 32px;
-  text-align: center;
-  text-decoration: none;
-  margin: 4px 2px;
-  transition-duration: 0.5s;
-  &:hover {
-    background-image: none;
-    background-color: rgb(41, 202, 41);
-    p {
-      color: white;
-    }
-  }
-  p {
-    color: white;
-  }
-}
-
-.Action.cancelAssessment {
-  background-color: rgb(226, 76, 76);
-  width: 176px;
-  height: 56px;
-  margin-left: 10px;
-  border-radius: 12px;
-  border: none;
-  padding: 16px 32px;
-  text-align: center;
-  text-decoration: none;
-  margin: 4px 2px;
-  transition-duration: 0.5s;
-  &:hover {
-    background-image: none;
-    background-color: rgb(192, 54, 54);
-    p {
-      color: white;
-    }
-  }
-  p {
-    color: white;
-  }
-}
-
 button.Action {
-  /* Appearance */
-  height: 36px;
-  padding: 5px;
-  background: inherit;
-  border: 1px solid rgba(0, 0, 0, 0.3);
-  border-radius: 12px;
-  cursor: pointer;
+  //Default Button Class
 
-  /* Layout */
   display: flex;
   align-items: center;
   gap: 10px;
 
+  width: 180px;
+  height: 56px;
+  cursor: pointer;
+  margin-left: 10px;
+  border-radius: 12px;
+  border: none;
+  padding: 16px 32px;
+  text-align: center;
+  text-decoration: none;
+  margin: 4px 2px;
+  transition-duration: 0.5s;
+  color: white;
+  background-color: #9bbcf0;
   p {
     flex: 1;
     min-width: 50px;
     text-align: center;
     margin-right: 5px;
-    color: rgba(0, 0, 0, 0.3);
   }
-
-  img {
-    filter: opacity(0.1);
-  }
-
   &:hover {
-    border: 1px solid rgba(0, 0, 0, 0.8);
-    p {
-      color: rgba(0, 0, 0, 0.8);
-    }
+    background-color: #4a8efb;
     img {
       filter: opacity(0.8);
     }
+  }
+}
+
+//Add Button definition
+.Action.add {
+  background-color: rgb(133, 188, 133);
+  &:hover {
+    background-color: rgb(41, 202, 41);
+  }
+}
+//Cancel Button definition
+.Action.cancel {
+  background-color: rgb(198, 129, 129);
+  &:hover {
+    background-color: rgb(226, 76, 76);
   }
 }

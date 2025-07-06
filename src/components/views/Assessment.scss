@@ -18,24 +18,8 @@ div.assessmentCard {
     text-align: left; // Align the title text to the left
     margin-bottom: 10px;
   }
-  
 
-  .ViewStudentBtn {
-    margin-left: 10px;
-    border-radius: 12px;
-    border: none;
-    padding: 16px 32px;
-    text-align: center;
-    text-decoration: none;
-    margin: 4px 2px;
-    transition-duration: 0.5s;
-    color: rgb(255, 255, 255);
-    background-color: #9bbcf0;
-    &:hover {
-      background-color: #4a8efb;
-    }
-  }
-  .Managebtn {
+  .defaultBtn {
     margin-left: 10px;
     border-radius: 12px;
     border: none;

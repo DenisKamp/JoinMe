@@ -51,7 +51,7 @@ function Assessment() {
         <Action.Tray>
           {!showForm && (
             <Action.Add
-              className={"addAssessment"}
+              className={"add"}
               showText
               buttonText="Add Assessment"
               onClick={handleAdd}
@@ -71,10 +71,10 @@ function Assessment() {
             filteredAssessment.map((assessment) => (
               <div className="assessmentCard" key={assessment.AssessmentID}>
                 <p className="assessmentName">{assessment.AssessmentName}</p>
-                <NavLink to="/student" className="ViewStudentBtn">
+                <NavLink to="/student" className="defaultBtn">
                   View Students
                 </NavLink>
-                <NavLink to="/" button className="Managebtn">
+                <NavLink to="/" button className="defaultBtn">
                   Manage
                 </NavLink>
               </div>
