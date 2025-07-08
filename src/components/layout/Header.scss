@@ -1,33 +1,39 @@
 header {
-  padding: 0 20px; 
-  background: linear-gradient(#F8F9FA, #E9ECEF);
+  padding: 0 20px;
+  background: linear-gradient(#f8f9fa, #e9ecef);
   display: flex;
   justify-content: space-between;
-  align-items: center; 
+  align-items: center;
 
   h1 {
-    color:#005F73;
-    margin: 0; 
+    color: #005f73;
+    margin: 0;
+  }
+
+  .loginHeader {
+    display: flex;
   }
 
   .user-info {
     display: flex;
     align-items: center;
-    gap: 10px; 
+    gap: 10px;
   }
 
   p.welcome {
+    justify-self: right;
     color: rgb(0, 132, 255);
-    position: absolute;
+    //position: absolute;
     left: 45%;
     font-weight: bold;
-    
+    padding-top: 7px;
   }
 
   .ProfileLogo {
-    width: 40px; 
+    justify-self: right;
+    width: 40px;
     height: 40px;
-    position: absolute;
-    left: 42%;
+    //position: absolute;
+    //left: 79%;
   }
 }
