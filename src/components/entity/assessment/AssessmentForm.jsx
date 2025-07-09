@@ -6,7 +6,6 @@ import "./AssessmentForm.scss";
 const initialAssessment = {
   AssessmentName: null,
   AssessmentModuleID: null,
-  //AssessmentModuleName: null,
   AssessmentPercentage: 0,
   AssessmentPublishdate: null,
   AssessmentSubmissiondate: null,
@@ -14,13 +13,12 @@ const initialAssessment = {
   AssessmentBriefURL: "",
   AssessmentAssessmenttypeID: null,
 };
-function AssessmentForm({ onCancel, onSuccess }) {
+function AssessmentForm({ onCancel, onSuccess, initialModuleID, initialModuleName }) {
   //Initialisation--------------------------
   const conformance = {
     html2js: {
       AssessmentName: (value) => (value === "" ? null : value),
       AssessmentModuleID: (value) => parseInt(value),
-      //AssessmentModuleName: (value) => (value === "" ? null : value),
       AssessmentPercentage: (value) => parseInt(value),
       AssessmentPublishdate: (value) =>
         value === 0 ? null : new Date(value).toISOString(),
@@ -34,7 +32,6 @@ function AssessmentForm({ onCancel, onSuccess }) {
     js2html: {
       AssessmentName: (value) => (value === null ? "" : value),
       AssessmentModuleID: (value) => value,
-      //AssessmentModuleName: (value) => (value === null ? "" : value),
       AssessmentPercentage: (value) => value || 0,
       AssessmentPublishdate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentSubmissiondate: (value) => (value ? value.split("T")[0] : ""),
@@ -45,12 +42,10 @@ function AssessmentForm({ onCancel, onSuccess }) {
   };
   const apiURL = "https://softwarehub.uk/unibase/api";
   const postAssessmentEndpoint = `${apiURL}/assessments`;
-  const modulesEndpoint = `${apiURL}/modules`;
   const assessmentTypeEndpoint = `${apiURL}/assessmenttypes`;
 
   //State---------------------------------
   const [assessment, setAssessment] = useState(initialAssessment);
-  const [moduleNames, setModule] = useState(null);
   const [assesmentTypes, setTypes] = useState(null);
 
   const apiGet = async (endpoint, setState) => {
@@ -59,13 +54,19 @@ function AssessmentForm({ onCancel, onSuccess }) {
     setState(result);
   };
 
-  useEffect(() => {
-    apiGet(modulesEndpoint, setModule);
-  }, [modulesEndpoint]);
 
   useEffect(() => {
     apiGet(assessmentTypeEndpoint, setTypes);
   }, [assessmentTypeEndpoint]);
+
+  useEffect(() => {
+    if (initialModuleID) {
+      setAssessment((prevAssessment) => ({
+        ...prevAssessment,
+        AssessmentModuleID: initialModuleID,
+      }));
+    }
+  }, [initialModuleID]);
 
   //Posting to the API
   const apiPost = async (endpoint, record) => {
@@ -112,27 +113,16 @@ function AssessmentForm({ onCancel, onSuccess }) {
             onChange={handleChange}
           />
         </label>
-        <label>
+           <label>
           Module Name
-          {!moduleNames ? (
-            <p>Loading, please wait...</p>
-          ) : (
-            <select
-              name="AssessmentModuleID"
-              value={conformance.js2html["AssessmentModuleID"](
-                assessment.AssessmentModuleID
-              )}
-              onChange={handleChange}
-            >
-              <option value="0"> None selected</option>
-              {moduleNames.map((module) => (
-                <option key={module.ModuleID} value={module.ModuleID}>
-                  {module.ModuleName}
-                </option>
-              ))}
-            </select>
-          )}
+          <input
+            type="text"
+            name="AssessmentModuleName" 
+            value={initialModuleName || "Loading..."} 
+            readOnly
+          />
         </label>
+
 
         <label>
           Assessment Percentage

@@ -57,7 +57,7 @@ function Student() {
           </div>
           <h1>Students</h1>
           <CardContainer>
-            {results.map((student) => {
+            {paginatedData.map((student) => {
               return (
                 <div className="studentCard" key={student.UserEmail}>
                   <div>

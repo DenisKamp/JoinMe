@@ -12,7 +12,10 @@ function Assessment() {
   const apiURL = "https://softwarehub.uk/unibase/api";
   const AssessmentEndpoint = `${apiURL}/assessments`;
   const { ModuleID } = useParams();
-  //State
+  
+  
+   //State
+  const [currentModuleName, setCurrentModuleName] = useState("Loading....");
   const [assessments, setAssessments] = useState([]);
   const [filteredAssessment, setFilteredAssessment] = useState([]);
   const [showForm, setShowForm] = useState(false);
@@ -23,18 +26,37 @@ function Assessment() {
     setAssessments(result);
   };
 
+  const apiGetModuleDetails = async (moduleId)=>
+  {
+    const response = await fetch(`${apiURL}/modules/${moduleId}`);
+     const result = await response.json();
+     const moduleData = Array.isArray(result) && result.length >0 ? result[0] :result;
+    if (moduleData && moduleData.ModuleName) {
+        setCurrentModuleName(moduleData.ModuleName);
+      } else {
+        setCurrentModuleName("Unknown Module");
+      }
+  }
+
   useEffect(() => {
     apiGet(AssessmentEndpoint);
   }, [AssessmentEndpoint]);
 
   useEffect(() => {
+    if(ModuleID){
+      apiGetModuleDetails(ModuleID);
+
     if (assessments.length > 0) {
       const relevantAssessment = assessments.filter(
         (assessment) => assessment.AssessmentModuleID === parseInt(ModuleID, 10)
       );
       setFilteredAssessment(relevantAssessment);
+    } else{
+      setFilteredAssessment([]);
     }
-  }, [assessments, ModuleID]);
+  }
+}, [assessments, ModuleID]);
+
   //handlers-----
 
   const handleAdd = () => setShowForm(true);
@@ -46,7 +68,7 @@ function Assessment() {
   //view
   return (
     <>
-      <h1>Assessments</h1>
+      <h1>Assessments for {currentModuleName}</h1>
       {loggedInUser.UserUserTypeID === 1 && (
         <Action.Tray>
           {!showForm && (
@@ -60,7 +82,7 @@ function Assessment() {
         </Action.Tray>
       )}
       {showForm && (
-        <AssessmentForm onCancel={handleCancel} onSuccess={handleSuccess} />
+        <AssessmentForm onCancel={handleCancel} onSuccess={handleSuccess} initialModuleID={parseInt(ModuleID, 10)} initialModuleName={currentModuleName} />
       )}
 
       {!assessments ? (
