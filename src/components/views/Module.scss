@@ -10,8 +10,9 @@ div.moduleCard{
   }
 }
 .cardButton {
-  display: inline-block;
-  padding: 10px 20px;
+  display: grid;
+  padding: 10px;
+  width: 150px;
   border-radius: 5px;
   background-color: #9BBCF0; 
   color: white;

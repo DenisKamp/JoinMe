@@ -6,6 +6,7 @@ export const SearchResultsList = ({ results }) => {
     <div className="results-list">
       {results.map((result, id) => {
         return <SearchResult result={result} key={id} />;
+      
       })}
     </div>
   );
