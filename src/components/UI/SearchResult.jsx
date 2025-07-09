@@ -1,5 +1,5 @@
 import "./SearchResult.scss";
-
+import Action from "./Actions.jsx";
 export const SearchResult = ({ result }) => {
   return (
     <div
@@ -19,6 +19,15 @@ export const SearchResult = ({ result }) => {
       <p>Email: {result.UserEmail}</p>
       <p>Level: {result.UserLevel}</p>
       <p>Year: {result.UserYearName}</p>
+    <Action.Tray>
+      
+      {/*Have to work on this button for the next sprint*/ }
+      <Action.DefaultAction
+        showText
+        buttonText="Invite"
+           className={"InviteBtn"}
+      />
+    </Action.Tray>
     </div>
   );
 };
