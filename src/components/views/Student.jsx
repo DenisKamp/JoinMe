@@ -57,8 +57,8 @@ function Student() {
           </div>
           <h1>Students</h1>
           <CardContainer>
-            {paginatedData.map((student) => {
-              return (
+            {(results && results.length > 0 ? results : paginatedData).map(
+              (student) => (
                 <div className="studentCard" key={student.UserEmail}>
                   <div>
                     <p>{student.UserEmail.substring(0, 8)}</p>
@@ -66,8 +66,8 @@ function Student() {
                     <img src={student.UserImageURL} />
                   </div>
                 </div>
-              );
-            })}
+              )
+            )}
           </CardContainer>
 
           <ReactPaginate
