@@ -38,7 +38,7 @@ function Modules() {
               <div className="moduleCard" key={module.ModuleID}>
                 <Card>
                   <p>{module.ModuleCode}</p>
-                  <p>{module.ModuleName}</p>
+                  <p className="Title">{module.ModuleName}</p>
                   <img src={module.ModuleImageURL} />
                   <NavLink to={`/assessment/${module.ModuleID}`} className="cardButton">
                     View Module

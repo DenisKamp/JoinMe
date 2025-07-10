@@ -8,6 +8,15 @@ div.moduleCard{
   &:hover {
     transform: translateY(-5px);
   }
+  img {
+    height: 100%;
+    width: 100%;
+    margin-bottom: 20px;
+    }
+  .Title {
+    min-height: 50px;
+    margin-bottom: 5px;
+  }
 }
 .cardButton {
   display: grid;
@@ -22,6 +31,7 @@ div.moduleCard{
   font-size: 16px;
   transition: background-color 0.3s ease;
   margin: 5px 5px;
+  justify-self: center;;
   &:hover {
     background-color: #4a8efb; 
   }
