@@ -1,10 +1,10 @@
-div.moduleCard{
-    width:250px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+div.moduleCard {
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   &:hover {
     transform: translateY(-5px);
   }
@@ -12,7 +12,7 @@ div.moduleCard{
     height: 100%;
     width: 100%;
     margin-bottom: 20px;
-    }
+  }
   .Title {
     min-height: 50px;
     margin-bottom: 5px;
@@ -23,16 +23,16 @@ div.moduleCard{
   padding: 10px;
   width: 150px;
   border-radius: 5px;
-  background-color: #9BBCF0; 
+  background-color: #9bbcf0;
   color: white;
   text-align: center;
-  text-decoration: none; 
+  text-decoration: none;
   border: none;
   font-size: 16px;
   transition: background-color 0.3s ease;
   margin: 5px 5px;
-  justify-self: center;;
+  justify-self: center;
   &:hover {
-    background-color: #4a8efb; 
+    background-color: #4a8efb;
   }
 }
