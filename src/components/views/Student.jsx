@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import useLoad from "../api/useLoad.js";
+import { useState } from "react";
 import { Card, CardContainer } from "../UI/Card.jsx";
 import ReactPaginate from "react-paginate";
 import { SearchBar } from "../UI/SearchBar.jsx";
 import { SearchResultsList } from "../UI/SearchResultsList.jsx";
-
 import "./Student.scss";
 
 function Student() {
@@ -12,20 +12,10 @@ function Student() {
   const [results, setResults] = useState(null);
 
   // Initialisation....................
-  const apiURL = "https://softwarehub.uk/unibase/api";
-  const myGroupEndpoint = `${apiURL}/Users/Student?orderby=UserLastname`;
+  const myGroupEndpoint = `/Users/Student?orderby=UserLastname`;
+
   // State.............................
-
-  const [students, setStudents] = useState(null);
-
-  const apiGet = async (myGroupEndpoint) => {
-    const response = await fetch(myGroupEndpoint);
-    const result = await response.json();
-    setStudents(result);
-  };
-  useEffect(() => {
-    apiGet(myGroupEndpoint);
-  }, [myGroupEndpoint]);
+  const [students, loadingMessage] = useLoad(myGroupEndpoint);
 
   //calculating the total Pages needed
   const pageCount = students ? Math.ceil(students.length / ItemsperPage) : 0;
@@ -44,7 +34,7 @@ function Student() {
   return (
     <>
       {!students ? (
-        <p>Loading...</p>
+        <p>{loadingMessage}</p>
       ) : (
         <>
           <div className="App">

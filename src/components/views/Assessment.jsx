@@ -1,3 +1,5 @@
+// STILL NEEDS REFACTORING
+
 import { useState, useEffect } from "react";
 import { useAuth } from "../auth/useAuth.jsx";
 import Action from "../UI/Actions.jsx";
@@ -12,9 +14,8 @@ function Assessment() {
   const apiURL = "https://softwarehub.uk/unibase/api";
   const AssessmentEndpoint = `${apiURL}/assessments`;
   const { ModuleID } = useParams();
-  
-  
-   //State
+
+  //State
   const [currentModuleName, setCurrentModuleName] = useState("Loading....");
   const [assessments, setAssessments] = useState([]);
   const [filteredAssessment, setFilteredAssessment] = useState([]);
@@ -26,36 +27,37 @@ function Assessment() {
     setAssessments(result);
   };
 
-  const apiGetModuleDetails = async (moduleId)=>
-  {
+  const apiGetModuleDetails = async (moduleId) => {
     const response = await fetch(`${apiURL}/modules/${moduleId}`);
-     const result = await response.json();
-     const moduleData = Array.isArray(result) && result.length >0 ? result[0] :result;
+    const result = await response.json();
+    const moduleData =
+      Array.isArray(result) && result.length > 0 ? result[0] : result;
     if (moduleData && moduleData.ModuleName) {
-        setCurrentModuleName(moduleData.ModuleName);
-      } else {
-        setCurrentModuleName("Unknown Module");
-      }
-  }
+      setCurrentModuleName(moduleData.ModuleName);
+    } else {
+      setCurrentModuleName("Unknown Module");
+    }
+  };
 
   useEffect(() => {
     apiGet(AssessmentEndpoint);
   }, [AssessmentEndpoint]);
 
   useEffect(() => {
-    if(ModuleID){
+    if (ModuleID) {
       apiGetModuleDetails(ModuleID);
 
-    if (assessments.length > 0) {
-      const relevantAssessment = assessments.filter(
-        (assessment) => assessment.AssessmentModuleID === parseInt(ModuleID, 10)
-      );
-      setFilteredAssessment(relevantAssessment);
-    } else{
-      setFilteredAssessment([]);
+      if (assessments.length > 0) {
+        const relevantAssessment = assessments.filter(
+          (assessment) =>
+            assessment.AssessmentModuleID === parseInt(ModuleID, 10)
+        );
+        setFilteredAssessment(relevantAssessment);
+      } else {
+        setFilteredAssessment([]);
+      }
     }
-  }
-}, [assessments, ModuleID]);
+  }, [assessments, ModuleID]);
 
   //handlers-----
 
@@ -82,7 +84,12 @@ function Assessment() {
         </Action.Tray>
       )}
       {showForm && (
-        <AssessmentForm onCancel={handleCancel} onSuccess={handleSuccess} initialModuleID={parseInt(ModuleID, 10)} initialModuleName={currentModuleName} />
+        <AssessmentForm
+          onCancel={handleCancel}
+          onSuccess={handleSuccess}
+          initialModuleID={parseInt(ModuleID, 10)}
+          initialModuleName={currentModuleName}
+        />
       )}
 
       {!assessments ? (

@@ -1,5 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import PropTypes from "prop-types";
+import useLoad from "../../api/useLoad.js";
+import API from "../../api/API.js";
 import Action from "../../UI/Actions.jsx";
 import "./AssessmentForm.scss";
 
@@ -13,7 +15,12 @@ const initialAssessment = {
   AssessmentBriefURL: "",
   AssessmentAssessmenttypeID: null,
 };
-function AssessmentForm({ onCancel, onSuccess, initialModuleID, initialModuleName }) {
+function AssessmentForm({
+  onCancel,
+  onSuccess,
+  initialModuleID,
+  initialModuleName,
+}) {
   //Initialisation--------------------------
   const conformance = {
     html2js: {
@@ -40,49 +47,12 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleID, initialModuleNam
       AssessmentAssessmenttypeID: (value) => (value === null ? 0 : value),
     },
   };
-  const apiURL = "https://softwarehub.uk/unibase/api";
-  const postAssessmentEndpoint = `${apiURL}/assessments`;
-  const assessmentTypeEndpoint = `${apiURL}/assessmenttypes`;
+  const postAssessmentEndpoint = `/assessments`;
+  const assessmentTypeEndpoint = `/assessmenttypes`;
 
   //State---------------------------------
   const [assessment, setAssessment] = useState(initialAssessment);
-  const [assesmentTypes, setTypes] = useState(null);
-
-  const apiGet = async (endpoint, setState) => {
-    const response = await fetch(endpoint);
-    const result = await response.json();
-    setState(result);
-  };
-
-
-  useEffect(() => {
-    apiGet(assessmentTypeEndpoint, setTypes);
-  }, [assessmentTypeEndpoint]);
-
-  useEffect(() => {
-    if (initialModuleID) {
-      setAssessment((prevAssessment) => ({
-        ...prevAssessment,
-        AssessmentModuleID: initialModuleID,
-      }));
-    }
-  }, [initialModuleID]);
-
-  //Posting to the API
-  const apiPost = async (endpoint, record) => {
-    //Build request object
-    const request = {
-      method: "POST",
-      body: JSON.stringify(record),
-      headers: { "Content-type": "application/json" },
-    };
-    //call the fetch
-    const response = await fetch(endpoint, request);
-    const result = await response.json();
-    return response.status >= 200 && response.status < 300
-      ? { isSuccess: true }
-      : { isSuccess: false, message: result.message };
-  };
+  const [assesmentTypes] = useLoad(assessmentTypeEndpoint);
 
   //Handlers----------------------
   const handleChange = (event) => {
@@ -92,8 +62,7 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleID, initialModuleNam
 
   const handleSubmit = async () => {
     console.log(`Assessment = [${JSON.stringify(assessment)}]`);
-    const result = await apiPost(postAssessmentEndpoint, assessment);
-
+    const result = await API.post(postAssessmentEndpoint, assessment);
     if (result.isSuccess) onSuccess();
     else alert(result.message);
   };
@@ -113,16 +82,15 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleID, initialModuleNam
             onChange={handleChange}
           />
         </label>
-           <label>
+        <label>
           Module Name
           <input
             type="text"
-            name="AssessmentModuleName" 
-            value={initialModuleName || "Loading..."} 
+            name="AssessmentModuleName"
+            value={initialModuleName || "Loading..."}
             readOnly
           />
         </label>
-
 
         <label>
           Assessment Percentage
