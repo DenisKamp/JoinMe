@@ -96,9 +96,12 @@ function Assessment() {
                 <NavLink to="/student" className="defaultBtn">
                   View Students
                 </NavLink>
-                <NavLink to="/" button className="defaultBtn">
-                  Manage
-                </NavLink>
+                <Action.Modify showText  buttonText="Edit">
+                 Edit
+                </Action.Modify>
+                <Action.Delete showText  buttonText="Delete">
+                 Delete
+                 </Action.Delete>
               </div>
             ))
           ) : (
