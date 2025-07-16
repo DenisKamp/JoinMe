@@ -1,4 +1,4 @@
-// STILL NEEDS REFACTORING
+// NEEDS REFACTORING
 
 import { useState, useEffect } from "react";
 import { useAuth } from "../auth/useAuth.jsx";

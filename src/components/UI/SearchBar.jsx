@@ -1,13 +1,16 @@
+// NEEEDS REFACTORING
+
 import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
 
 import "./SearchBar.scss";
 
 export const SearchBar = ({ setResults }) => {
+  const studentsEndpoint = "https://softwarehub.uk/unibase/api/Users/Student";
   const [input, setInput] = useState("");
 
   const fetchData = (value) => {
-    fetch("https://softwarehub.uk/unibase/api/Users/Student")
+    fetch(studentsEndpoint)
       .then((response) => response.json())
       .then((json) => {
         const searchTerm = value.toLowerCase();
@@ -15,12 +18,12 @@ export const SearchBar = ({ setResults }) => {
           return (
             value &&
             user &&
-            (
-            (user.UserFirstname && user.UserFirstname.toLowerCase().includes(searchTerm)) ||
-            (user.UserLastname && user.UserLastname.toLowerCase().includes(searchTerm)) ||
-            (user.UserEmail && user.UserEmail.toLowerCase().includes(searchTerm))
-          )
-
+            ((user.UserFirstname &&
+              user.UserFirstname.toLowerCase().includes(searchTerm)) ||
+              (user.UserLastname &&
+                user.UserLastname.toLowerCase().includes(searchTerm)) ||
+              (user.UserEmail &&
+                user.UserEmail.toLowerCase().includes(searchTerm)))
           );
         });
         setResults(results);
