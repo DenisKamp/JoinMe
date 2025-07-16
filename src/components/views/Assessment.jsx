@@ -65,6 +65,13 @@ function Assessment() {
     handleCancel();
     apiGet(AssessmentEndpoint);
   };
+  const handleDelete = async (assessmentId) => {
+    if (window.confirm("Are you sure you want to delete this assessment?")) {
+      await fetch(`${apiURL}/assessments/${assessmentId}`, { method: "DELETE" });
+      apiGet(AssessmentEndpoint);
+    }
+  };
+  
   //view
   return (
     <>
@@ -99,9 +106,8 @@ function Assessment() {
                 <Action.Modify showText  buttonText="Edit">
                  Edit
                 </Action.Modify>
-                <Action.Delete showText  buttonText="Delete">
-                 Delete
-                 </Action.Delete>
+                <Action.Delete showText  buttonText="Delete" onClick={() => handleDelete(assessment.AssessmentID)}/>
+         
               </div>
             ))
           ) : (
