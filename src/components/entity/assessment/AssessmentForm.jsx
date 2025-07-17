@@ -2,6 +2,7 @@ import { useState } from "react";
 import PropTypes from "prop-types";
 import useLoad from "../../api/useLoad.js";
 import API from "../../api/API.js";
+import { useParams } from "react-router-dom";
 import Action from "../../UI/Actions.jsx";
 import "./AssessmentForm.scss";
 
@@ -15,12 +16,7 @@ const initialAssessment = {
   AssessmentBriefURL: "",
   AssessmentAssessmenttypeID: null,
 };
-function AssessmentForm({
-  onCancel,
-  onSuccess,
-  initialModuleID,
-  initialModuleName,
-}) {
+function AssessmentForm({ onCancel, onSuccess, initialModuleName }) {
   //Initialisation--------------------------
   const conformance = {
     html2js: {
@@ -49,6 +45,7 @@ function AssessmentForm({
   };
   const postAssessmentEndpoint = `/assessments`;
   const assessmentTypeEndpoint = `/assessmenttypes`;
+  const { ModuleID } = useParams();
 
   //State---------------------------------
   const [assessment, setAssessment] = useState(initialAssessment);
@@ -61,8 +58,13 @@ function AssessmentForm({
   };
 
   const handleSubmit = async () => {
-    console.log(`Assessment = [${JSON.stringify(assessment)}]`);
-    const result = await API.post(postAssessmentEndpoint, assessment);
+    const payload = {
+      ...assessment,
+      AssessmentModuleID: ModuleID,
+    };
+
+    console.log(`Assessment = [${JSON.stringify(payload)}]`);
+    const result = await API.post(postAssessmentEndpoint, payload);
     if (result.isSuccess) onSuccess();
     else alert(result.message);
   };
@@ -84,10 +86,11 @@ function AssessmentForm({
         </label>
         <label>
           Module Name
+          <input type="text" value={initialModuleName} readOnly />
           <input
-            type="text"
-            name="AssessmentModuleName"
-            value={initialModuleName || "Loading..."}
+            type="hidden"
+            name="AssessmentModuleID"
+            value={conformance.js2html["AssessmentModuleID"](ModuleID)}
             readOnly
           />
         </label>

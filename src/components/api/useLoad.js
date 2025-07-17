@@ -10,6 +10,7 @@ const useLoad = (endpoint) => {
   // Methods -------------------------------------
   const loadRecords = async (endpoint) => {
     const response = await API.get(endpoint);
+    console.log("API response for", endpoint, ":", response);
     response.isSuccess ? setRecords(response.result) : setLoadingMessage(response.message);
   };
 
