@@ -24,8 +24,6 @@ export const SearchBar = ({ setResults }) => {
         );
       });
       setResults(results);
-    } else {
-      console.error(response.message);
     }
   };
 
