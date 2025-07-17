@@ -1,33 +1,32 @@
-// NEEEDS REFACTORING
-
 import { useState } from "react";
 import { FaSearch } from "react-icons/fa";
+import API from "../api/API";
 
 import "./SearchBar.scss";
 
 export const SearchBar = ({ setResults }) => {
-  const studentsEndpoint = "https://softwarehub.uk/unibase/api/Users/Student";
   const [input, setInput] = useState("");
 
-  const fetchData = (value) => {
-    fetch(studentsEndpoint)
-      .then((response) => response.json())
-      .then((json) => {
-        const searchTerm = value.toLowerCase();
-        const results = json.filter((user) => {
-          return (
-            value &&
-            user &&
-            ((user.UserFirstname &&
-              user.UserFirstname.toLowerCase().includes(searchTerm)) ||
-              (user.UserLastname &&
-                user.UserLastname.toLowerCase().includes(searchTerm)) ||
-              (user.UserEmail &&
-                user.UserEmail.toLowerCase().includes(searchTerm)))
-          );
-        });
-        setResults(results);
+  const fetchData = async (value) => {
+    const response = await API.get("/Users/Student");
+    if (response.isSuccess) {
+      const searchTerm = value.toLowerCase();
+      const results = response.result.filter((user) => {
+        return (
+          value &&
+          user &&
+          ((user.UserFirstname &&
+            user.UserFirstname.toLowerCase().includes(searchTerm)) ||
+            (user.UserLastname &&
+              user.UserLastname.toLowerCase().includes(searchTerm)) ||
+            (user.UserEmail &&
+              user.UserEmail.toLowerCase().includes(searchTerm)))
+        );
       });
+      setResults(results);
+    } else {
+      console.error(response.message);
+    }
   };
 
   const handleChange = (value) => {
