@@ -4,9 +4,11 @@ import useLoad from "../api/useLoad.js";
 import Action from "../UI/Actions.jsx";
 import AssessmentForm from "../entity/assessment/AssessmentForm.jsx";
 import "./Assessment.scss";
+import AssessmentCrudler from "../entity/assessment/AssessmentCrudler.jsx";
 import { NavLink, useParams } from "react-router-dom";
+import API_URL from "../api/apiURL.js";
 
-function Assessment() {
+function Assessment({ assessment, onModify, onDelete }) {
   const { loggedInUser } = useAuth();
   const { ModuleID } = useParams();
   const moduleEndpoint = `/modules/${ModuleID}`;
@@ -30,7 +32,23 @@ function Assessment() {
     ? moduleData[0]
     : "moduleData not found"; //THIS IS SO CONFUSING
 
-  const handleAdd = () => setShowForm(true);
+
+  const [editAssessment, setEditAssessment] = useState(null);
+
+  const handleAdd = () => {
+    setEditAssessment(null);
+    setShowForm(true);
+  };
+  const handleModify = (assessment) => {
+    setEditAssessment(assessment);
+    setShowForm(true);
+  };
+  const handleDelete = async (assessment) => {
+    if (window.confirm("Are you sure you want to delete this assessment?")) {
+      await fetch(`${API_URL}/assessments/${assessment.AssessmentID}`, { method: "DELETE" });
+      await loadAssessments(assessmentEndpoint);
+    }
+  };
   const handleCancel = () => setShowForm(false);
   const handleSuccess = async () => {
     handleCancel();
@@ -60,6 +78,7 @@ function Assessment() {
           onSuccess={handleSuccess}
           initialModuleID={parseInt(ModuleID, 10)}
           initialModuleName={rawModule.ModuleName}
+          initialValues={editAssessment}
         />
       )}
 
@@ -72,9 +91,18 @@ function Assessment() {
             <NavLink to="/student" className="defaultBtn">
               View Students
             </NavLink>
-            <NavLink to="/" className="defaultBtn">
-              Manage
-            </NavLink>
+            <Action.Tray>
+              <Action.Modify
+                showText
+                buttonText="Modify"
+                onClick={() => handleModify(assessment)}
+              />
+              <Action.Delete
+                showText
+                buttonText="Delete"
+                onClick={() => handleDelete(assessment)}
+              />
+            </Action.Tray>
           </div>
         ))
       ) : (

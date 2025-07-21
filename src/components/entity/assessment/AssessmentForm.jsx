@@ -16,7 +16,7 @@ const initialAssessment = {
   AssessmentBriefURL: "",
   AssessmentAssessmenttypeID: null,
 };
-function AssessmentForm({ onCancel, onSuccess, initialModuleName }) {
+function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues }) {
   //Initialisation--------------------------
   const conformance = {
     html2js: {
@@ -48,7 +48,7 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName }) {
   const { ModuleID } = useParams();
 
   //State---------------------------------
-  const [assessment, setAssessment] = useState(initialAssessment);
+  const [assessment, setAssessment] = useState(initialValues ? { ...initialAssessment, ...initialValues } : initialAssessment);
   const [assesmentTypes] = useLoad(assessmentTypeEndpoint);
 
   //Handlers----------------------
@@ -63,8 +63,14 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName }) {
       AssessmentModuleID: ModuleID,
     };
 
-    console.log(`Assessment = [${JSON.stringify(payload)}]`);
-    const result = await API.post(postAssessmentEndpoint, payload);
+    let result;
+    if (payload.AssessmentID) {
+      // Edit mode: PUT
+      result = await API.put(`${postAssessmentEndpoint}/${payload.AssessmentID}`, payload);
+    } else {
+      // Add mode: POST
+      result = await API.post(postAssessmentEndpoint, payload);
+    }
     if (result.isSuccess) onSuccess();
     else alert(result.message);
   };
