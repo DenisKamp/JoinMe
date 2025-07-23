@@ -16,7 +16,13 @@ const initialAssessment = {
   AssessmentBriefURL: "",
   AssessmentAssessmenttypeID: null,
 };
-function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues }) {
+function AssessmentForm({
+  onCancel,
+  onSuccess,
+  initialModuleName,
+  initialValues,
+  readOnly,
+}) {
   //Initialisation--------------------------
   const conformance = {
     html2js: {
@@ -48,7 +54,11 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
   const { ModuleID } = useParams();
 
   //State---------------------------------
-  const [assessment, setAssessment] = useState(initialValues ? { ...initialAssessment, ...initialValues } : initialAssessment);
+  const [assessment, setAssessment] = useState(
+    initialValues
+      ? { ...initialAssessment, ...initialValues }
+      : initialAssessment
+  );
   const [assesmentTypes] = useLoad(assessmentTypeEndpoint);
 
   //Handlers----------------------
@@ -66,7 +76,10 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
     let result;
     if (payload.AssessmentID) {
       // Edit mode: PUT
-      result = await API.put(`${postAssessmentEndpoint}/${payload.AssessmentID}`, payload);
+      result = await API.put(
+        `${postAssessmentEndpoint}/${payload.AssessmentID}`,
+        payload
+      );
     } else {
       // Add mode: POST
       result = await API.post(postAssessmentEndpoint, payload);
@@ -88,6 +101,7 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
               assessment.AssessmentName
             )}
             onChange={handleChange}
+            readOnly={readOnly}
           />
         </label>
         <label>
@@ -97,7 +111,7 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
             type="hidden"
             name="AssessmentModuleID"
             value={conformance.js2html["AssessmentModuleID"](ModuleID)}
-            readOnly
+            readOnly={readOnly}
           />
         </label>
 
@@ -110,6 +124,7 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
               assessment.AssessmentPercentage
             )}
             onChange={handleChange}
+            readOnly={readOnly}
           />
         </label>
         <label>
@@ -146,6 +161,7 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
               assessment.AssessmentBriefURL
             )}
             onChange={handleChange}
+            readOnly={readOnly}
           />
         </label>
         <label>
@@ -157,6 +173,7 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
               assessment.AssessmentPublishdate
             )}
             onChange={handleChange}
+            readOnly={readOnly}
           />
         </label>
         <label>
@@ -168,6 +185,7 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
               assessment.AssessmentSubmissiondate
             )}
             onChange={handleChange}
+            readOnly={readOnly}
           />
         </label>
         <label>
@@ -179,12 +197,15 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
               assessment.AssessmentFeedbackdate
             )}
             onChange={handleChange}
+            readOnly={readOnly}
           />
         </label>
       </div>
 
       <Action.Tray>
-        <Action.Submit className={"add"} showText onClick={handleSubmit} />
+        {!readOnly && (
+          <Action.Submit className={"add"} showText onClick={handleSubmit} />
+        )}
         <Action.Cancel className={"cancel"} showText onClick={onCancel} />
       </Action.Tray>
     </div>
@@ -194,5 +215,9 @@ function AssessmentForm({ onCancel, onSuccess, initialModuleName, initialValues 
 AssessmentForm.propTypes = {
   onCancel: PropTypes.func,
   onSuccess: PropTypes.func,
+  readOnly: PropTypes.bool,
+};
+AssessmentForm.defaultProps = {
+  readOnly: false,
 };
 export default AssessmentForm;

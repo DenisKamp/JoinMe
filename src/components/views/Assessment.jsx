@@ -42,6 +42,11 @@ function Assessment({ assessment, onModify, onDelete }) {
     setEditAssessment(assessment);
     setShowForm(true);
   };
+  const handleShow = (assessment) => {
+    setEditAssessment(assessment);
+    setShowForm(true);
+  };
+
   const handleDelete = async (assessment) => {
     if (window.confirm("Are you sure you want to delete this assessment?")) {
       await fetch(`${API_URL}/assessments/${assessment.AssessmentID}`, {
@@ -80,6 +85,7 @@ function Assessment({ assessment, onModify, onDelete }) {
           initialModuleID={parseInt(ModuleID, 10)}
           initialModuleName={rawModule.ModuleName}
           initialValues={editAssessment}
+          readOnly={editAssessment !== null && !editAssessment.isEditable}
         />
       )}
 
@@ -92,20 +98,27 @@ function Assessment({ assessment, onModify, onDelete }) {
             <NavLink to="/student" className="defaultBtn">
               View Students
             </NavLink>
-            {loggedInUser.UserUserTypeID === 1 && (
-              <Action.Tray>
-                <Action.Modify
-                  showText
-                  buttonText="Modify"
-                  onClick={() => handleModify(assessment)}
-                />
-                <Action.Delete
-                  showText
-                  buttonText="Delete"
-                  onClick={() => handleDelete(assessment)}
-                />
-              </Action.Tray>
-            )}
+            <Action.Tray>
+              {loggedInUser.UserUserTypeID === 1 && (
+                <>
+                  <Action.Modify
+                    showText
+                    buttonText="Modify"
+                    onClick={() => handleModify(assessment)}
+                  />
+                  <Action.Delete
+                    showText
+                    buttonText="Delete"
+                    onClick={() => handleDelete(assessment)}
+                  />
+                </>
+              )}
+              <Action.DefaultAction
+                showText
+                buttonText="View Details"
+                onClick={() => handleShow(assessment)}
+              />
+            </Action.Tray>
           </div>
         ))
       ) : (
