@@ -32,7 +32,6 @@ function Assessment({ assessment, onModify, onDelete }) {
     ? moduleData[0]
     : "moduleData not found"; //THIS IS SO CONFUSING
 
-
   const [editAssessment, setEditAssessment] = useState(null);
 
   const handleAdd = () => {
@@ -45,7 +44,9 @@ function Assessment({ assessment, onModify, onDelete }) {
   };
   const handleDelete = async (assessment) => {
     if (window.confirm("Are you sure you want to delete this assessment?")) {
-      await fetch(`${API_URL}/assessments/${assessment.AssessmentID}`, { method: "DELETE" });
+      await fetch(`${API_URL}/assessments/${assessment.AssessmentID}`, {
+        method: "DELETE",
+      });
       await loadAssessments(assessmentEndpoint);
     }
   };
@@ -91,18 +92,20 @@ function Assessment({ assessment, onModify, onDelete }) {
             <NavLink to="/student" className="defaultBtn">
               View Students
             </NavLink>
-            <Action.Tray>
-              <Action.Modify
-                showText
-                buttonText="Modify"
-                onClick={() => handleModify(assessment)}
-              />
-              <Action.Delete
-                showText
-                buttonText="Delete"
-                onClick={() => handleDelete(assessment)}
-              />
-            </Action.Tray>
+            {loggedInUser.UserUserTypeID === 1 && (
+              <Action.Tray>
+                <Action.Modify
+                  showText
+                  buttonText="Modify"
+                  onClick={() => handleModify(assessment)}
+                />
+                <Action.Delete
+                  showText
+                  buttonText="Delete"
+                  onClick={() => handleDelete(assessment)}
+                />
+              </Action.Tray>
+            )}
           </div>
         ))
       ) : (
