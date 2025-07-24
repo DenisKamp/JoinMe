@@ -15,31 +15,12 @@ div.studentCard img {
   margin-bottom: 10px;
 }
 
-.StudentPagination {
-  list-style: none;
+.proposalCards{
   display: flex;
+  flex-direction: row;
+  gap:20px;
   justify-content: center;
-  width: 800px;
-  margin: 20px auto;
-  padding: 15px;
-  gap: 8px;
-  background-color: #f2f2f2;
-  border-radius: 50px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-.StudentPagination a {
-  padding: 10px 15px;
-  text-decoration: none;
-  color: #333;
-  background-color: white;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+
 }
 
-.StudentPagination a:hover {
-  background-color: #4caf50;
-  color: white;
-  transform: translateY(-2px);
-}
+

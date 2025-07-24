@@ -1,31 +1,18 @@
 import useLoad from "../api/useLoad.js";
 import { useState } from "react";
-import { Card, CardContainer } from "../UI/Card.jsx";
-import ReactPaginate from "react-paginate";
+import { Card, CardContainer, ProposalCardContainer } from "../UI/Card.jsx";
 import { SearchBar } from "../UI/SearchBar.jsx";
 import { SearchResultsList } from "../UI/SearchResultsList.jsx";
 import "./Student.scss";
 
 function Student() {
-  const [page, setPage] = useState(1);
-  const ItemsperPage = 24;
   const [results, setResults] = useState(null);
 
   // Initialisation....................
   const myGroupEndpoint = `/Users/Student?orderby=UserLastname`;
 
   // State.............................
-  const [students, loadingMessage] = useLoad(myGroupEndpoint);
-
-  //calculating the total Pages needed
-  const pageCount = students ? Math.ceil(students.length / ItemsperPage) : 0;
-  const paginatedData = students
-    ? students.slice((page - 1) * ItemsperPage, page * ItemsperPage)
-    : [];
-
-  const handlePageClick = (selectedItem) => {
-    setPage(selectedItem.selected + 1);
-  };
+  const [student, loadingMessage] = useLoad(myGroupEndpoint);
 
   // Handlers..........................
 
@@ -33,7 +20,7 @@ function Student() {
 
   return (
     <>
-      {!students ? (
+      {!student ? (
         <p>{loadingMessage}</p>
       ) : (
         <>
@@ -45,30 +32,71 @@ function Student() {
               )}
             </div>
           </div>
-          <h1>Students</h1>
-          <CardContainer>
-            {(results && results.length > 0 ? results : paginatedData).map(
-              (student) => (
-                <div className="studentCard" key={student.UserEmail}>
-                  <div>
-                    <p>{student.UserEmail.substring(0, 8)}</p>
-                    <p>{`${student.UserFirstname} ${student.UserLastname}`}</p>
-                    <img src={student.UserImageURL} />
+          <h1>Proposals</h1>
+          <div className="proposalCards">
+            <div>
+              <ProposalCardContainer>
+                <h2>Invited</h2>
+              
+                {student.slice(0, 5).map((student) => (
+                  <div key={student.UserEmail}>
+                    <div>
+                      <img
+                        src={student.UserImageURL}
+                        alt={`${student.UserFirstname} ${student.UserLastname}`}
+                        className="result-image"
+                      />
+                      <p>
+                        {student.UserFirstname} {student.UserLastname}
+                      </p>
+                      <p>Email: {student.UserEmail}</p>
+                    </div>
                   </div>
-                </div>
-              )
-            )}
-          </CardContainer>
-
-          <ReactPaginate
-            className="StudentPagination"
-            previousLabel={"< Prev"}
-            nextLabel={"Next >"}
-            breakLabel={"..."}
-            pageCount={pageCount}
-            pageRangeDisplayed={3}
-            onPageChange={handlePageClick}
-          />
+                ))}
+                
+              </ProposalCardContainer>
+            </div>
+            <div>
+              <ProposalCardContainer>
+                <h2>Accepted</h2>
+                {student.slice(6, 9).map((student) => (
+                  <div key={student.UserEmail}>
+                    <div>
+                      <img
+                        src={student.UserImageURL}
+                        alt={`${student.UserFirstname} ${student.UserLastname}`}
+                        className="result-image"
+                      />
+                      <p>
+                        {student.UserFirstname} {student.UserLastname}
+                      </p>
+                      <p>Email: {student.UserEmail}</p>
+                    </div>
+                  </div>
+                ))}
+              </ProposalCardContainer>
+            </div>
+            <div>
+              <ProposalCardContainer>
+                <h2>Your Invitations</h2>
+                {student.slice(13, 17).map((student) => (
+                  <div key={student.UserEmail}>
+                    <div>
+                      <img
+                        src={student.UserImageURL}
+                        alt={`${student.UserFirstname} ${student.UserLastname}`}
+                        className="result-image"
+                      />
+                      <p>
+                        {student.UserFirstname} {student.UserLastname}
+                      </p>
+                      <p>Email: {student.UserEmail}</p>
+                    </div>
+                  </div>
+                ))}
+              </ProposalCardContainer>
+            </div>
+          </div>
         </>
       )}
     </>

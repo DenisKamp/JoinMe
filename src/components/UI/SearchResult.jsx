@@ -17,8 +17,7 @@ export const SearchResult = ({ result }) => {
         {result.UserFirstname} {result.UserLastname}
       </p>
       <p>Email: {result.UserEmail}</p>
-      <p>Level: {result.UserLevel}</p>
-      <p>Year: {result.UserYearName}</p>
+      
       <Action.Tray>
         {/*Have to work on this button for the next sprint*/}
         <Action.DefaultAction showText buttonText="Invite" />
