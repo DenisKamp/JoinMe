@@ -28,22 +28,25 @@ function Assessment({ assessment, onModify, onDelete }) {
   ] = useLoad(assessmentEndpoint);
 
   const [showForm, setShowForm] = useState(false);
+  const [editAssessment, setEditAssessment] = useState(null);
+  const [readOnly, setReadOnly] = useState(false);
   const rawModule = Array.isArray(moduleData)
     ? moduleData[0]
     : "moduleData not found"; //THIS IS SO CONFUSING
 
-  const [editAssessment, setEditAssessment] = useState(null);
-
   const handleAdd = () => {
     setEditAssessment(null);
+    setReadOnly(false);
     setShowForm(true);
   };
   const handleModify = (assessment) => {
     setEditAssessment(assessment);
+    setReadOnly(false);
     setShowForm(true);
   };
   const handleShow = (assessment) => {
     setEditAssessment(assessment);
+    setReadOnly(true);
     setShowForm(true);
   };
 
@@ -85,7 +88,7 @@ function Assessment({ assessment, onModify, onDelete }) {
           initialModuleID={parseInt(ModuleID, 10)}
           initialModuleName={rawModule.ModuleName}
           initialValues={editAssessment}
-          readOnly={editAssessment !== null && !editAssessment.isEditable}
+          readOnly={readOnly}
         />
       )}
 
