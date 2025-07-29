@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Card, CardContainer, ProposalCardContainer } from "../UI/Card.jsx";
 import { SearchBar } from "../UI/SearchBar.jsx";
 import { SearchResultsList } from "../UI/SearchResultsList.jsx";
+import Action from "../UI/Actions.jsx";
 import "./Student.scss";
 
 function Student() {
@@ -37,7 +38,7 @@ function Student() {
             <div>
               <ProposalCardContainer>
                 <h2>Invited</h2>
-              
+
                 {student.slice(0, 5).map((student) => (
                   <div key={student.UserEmail}>
                     <div>
@@ -50,10 +51,10 @@ function Student() {
                         {student.UserFirstname} {student.UserLastname}
                       </p>
                       <p>Email: {student.UserEmail}</p>
+                      <Action.Cancel className="invitecancelbtn" showText buttonText="Cancel" />
                     </div>
                   </div>
                 ))}
-                
               </ProposalCardContainer>
             </div>
             <div>
@@ -91,6 +92,8 @@ function Student() {
                         {student.UserFirstname} {student.UserLastname}
                       </p>
                       <p>Email: {student.UserEmail}</p>
+                      <Action.Submit className="inviteaddbtn" showText buttonText="Accept" />
+                      <Action.Cancel className="invitecancelbtn" showText buttonText="Decline" />
                     </div>
                   </div>
                 ))}
