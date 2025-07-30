@@ -1,7 +1,6 @@
 import PropTypes from "prop-types";
 import Icon from "./Icons.jsx";
 import "./Actions.scss";
-
 // -----------------------------------------
 // Action Button ///////////////////////////
 // -----------------------------------------
@@ -60,10 +59,11 @@ export function DefaultAction({
   onClick,
   showText = false,
   buttonText = "Insert Text",
-  className,
+  className ,
 }) {
   return (
     <Action
+    
       buttonText={buttonText}
       onClick={onClick}
       showText={showText}

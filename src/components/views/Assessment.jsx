@@ -16,13 +16,10 @@ function Assessment({ assessment, onModify, onDelete }) {
 
   const [
     moduleData,
-    setModuleData,
-    loadingModuleMessage,
-    loadCurrentModuleName,
+   
   ] = useLoad(moduleEndpoint);
   const [
     assessments,
-    setAssessments,
     loadingAssessmentsMessage,
     loadAssessments,
   ] = useLoad(assessmentEndpoint);
@@ -100,10 +97,13 @@ function Assessment({ assessment, onModify, onDelete }) {
           <div className="assessmentCard" key={assessment.AssessmentID}>
             <p className="assessmentName">{assessment.AssessmentName}
             </p>
+            {
+              loggedInUser.UserUserTypeID === 2 && (
             <NavLink to={`/proposal/${assessment.AssessmentID}`} className="defaultBtn" onClick={() => setSelectedAssessmentID(assessment.AssessmentID)}>
-              View Students
+              My Proposals
             </NavLink>
-
+              )
+}
             <Action.Tray>
               {loggedInUser.UserUserTypeID === 1 && (
                 <>

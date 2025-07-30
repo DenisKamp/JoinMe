@@ -1,6 +1,6 @@
 div.proposalCardContainer {
   max-height: 800px;
-  overflow: scroll;
+  overflow-y: auto;
   border: 1px solid lightgray;
   border-radius: 5px;
   padding: 20px;
