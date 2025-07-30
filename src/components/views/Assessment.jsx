@@ -29,6 +29,7 @@ function Assessment({ assessment, onModify, onDelete }) {
 
   const [showForm, setShowForm] = useState(false);
   const [editAssessment, setEditAssessment] = useState(null);
+  const [selectedAssessmentID, setSelectedAssessmentID] = useState(null);
   const [readOnly, setReadOnly] = useState(false);
   const rawModule = Array.isArray(moduleData)
     ? moduleData[0]
@@ -97,10 +98,12 @@ function Assessment({ assessment, onModify, onDelete }) {
       ) : assessments.length > 0 ? (
         assessments.map((assessment) => (
           <div className="assessmentCard" key={assessment.AssessmentID}>
-            <p className="assessmentName">{assessment.AssessmentName}</p>
-            <NavLink to="/student" className="defaultBtn">
+            <p className="assessmentName">{assessment.AssessmentName}
+            </p>
+            <NavLink to={`/proposal/${assessment.AssessmentID}`} className="defaultBtn" onClick={() => setSelectedAssessmentID(assessment.AssessmentID)}>
               View Students
             </NavLink>
+
             <Action.Tray>
               {loggedInUser.UserUserTypeID === 1 && (
                 <>

@@ -5,7 +5,9 @@ import { SearchBar } from "../UI/SearchBar.jsx";
 import { SearchResultsList } from "../UI/SearchResultsList.jsx";
 import Action from "../UI/Actions.jsx";
 import "./Student.scss";
-
+import { useParams } from "react-router-dom";
+import { useEffect } from "react";
+import API_URL from "../api/apiURL.js";
 function Student() {
   const [results, setResults] = useState(null);
 
@@ -15,8 +17,19 @@ function Student() {
   // State.............................
   const [student, loadingMessage] = useLoad(myGroupEndpoint);
 
+  const { selectedAssessmentID } = useParams();
+  const [assessment, setAssessment] = useState(null);
   // Handlers..........................
 
+  useEffect(() => {
+    async function fetchAssessment() {
+      const res = await fetch(`${API_URL}/assessments/${selectedAssessmentID}`);
+      const data = await res.json();
+      setAssessment(data[0]);
+    }
+
+    fetchAssessment();
+  }, [selectedAssessmentID]);
   // View..............................
 
   return (
@@ -33,7 +46,7 @@ function Student() {
               )}
             </div>
           </div>
-          <h1>Proposals</h1>
+          <h1>Proposals for {assessment ? assessment.AssessmentName : "Loading..."}</h1>
           <div className="proposalCards">
             <div>
               <ProposalCardContainer>

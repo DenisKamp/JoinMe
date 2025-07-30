@@ -18,8 +18,7 @@ export const SearchResult = ({ result, onSuccess, initialProposal, initialValues
   ProposalConfirmationName: null
 };
   const postProposalEndpoint = `/proposals`;
-  const { AssessmentID } = useParams();
-
+  const { selectedAssessmentID } = useParams();
   //State---------------------------------
   const [proposal, setProposal] = useState(
     initialValues
@@ -28,13 +27,12 @@ export const SearchResult = ({ result, onSuccess, initialProposal, initialValues
   );
 
   //Handlers----------------------
-
   const handleSubmit = async () => {
   const payload = {
     ...proposal,
     ProposerID: loggedInUser.UserID,
     ProposeeID: result.UserID,
-    ProposalAssessmentID : 13,
+    ProposalAssessmentID : selectedAssessmentID,
   };
 
     const result2 = await API.post(postProposalEndpoint, payload);
