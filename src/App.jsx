@@ -20,7 +20,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/module" element={<Module />} />
             <Route path="/assessment/:ModuleID" element={<Assessment />} />
-            <Route path="/student" element={<Student />} />
+            <Route path="/proposal/:selectedAssessmentID" element={<Student />} />
             <Route path="/login" element={<Login />} />
             <Route path="/*" element={<PageNotFound />} />
           </Routes>

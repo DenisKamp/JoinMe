@@ -14,25 +14,17 @@ function Assessment({ assessment, onModify, onDelete }) {
   const moduleEndpoint = `/modules/${ModuleID}`;
   const assessmentEndpoint = `/assessments/module/${ModuleID}`;
 
-  const [
-    moduleData,
-    setModuleData,
-    loadingModuleMessage,
-    loadCurrentModuleName,
-  ] = useLoad(moduleEndpoint);
-  const [
-    assessments,
-    setAssessments,
-    loadingAssessmentsMessage,
-    loadAssessments,
-  ] = useLoad(assessmentEndpoint);
+  const [moduleData] = useLoad(moduleEndpoint);
+  const [assessments, loadingAssessmentsMessage, loadAssessments] =
+    useLoad(assessmentEndpoint);
 
   const [showForm, setShowForm] = useState(false);
   const [editAssessment, setEditAssessment] = useState(null);
+  const [selectedAssessmentID, setSelectedAssessmentID] = useState(null);
   const [readOnly, setReadOnly] = useState(false);
   const rawModule = Array.isArray(moduleData)
     ? moduleData[0]
-    : "moduleData not found"; //THIS IS SO CONFUSING
+    : "moduleData not found";
 
   const handleAdd = () => {
     setEditAssessment(null);
@@ -98,9 +90,15 @@ function Assessment({ assessment, onModify, onDelete }) {
         assessments.map((assessment) => (
           <div className="assessmentCard" key={assessment.AssessmentID}>
             <p className="assessmentName">{assessment.AssessmentName}</p>
-            <NavLink to="/student" className="defaultBtn">
-              View Students
-            </NavLink>
+            {loggedInUser.UserUserTypeID === 2 && (
+              <NavLink
+                to={`/proposal/${assessment.AssessmentID}`}
+                className="defaultBtn"
+                onClick={() => setSelectedAssessmentID(assessment.AssessmentID)}
+              >
+                My Proposals
+              </NavLink>
+            )}
             <Action.Tray>
               {loggedInUser.UserUserTypeID === 1 && (
                 <>

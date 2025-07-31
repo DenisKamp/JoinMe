@@ -15,12 +15,13 @@ div.studentCard img {
   margin-bottom: 10px;
 }
 
-.proposalCards{
+.proposalCards {
   display: flex;
   flex-direction: row;
-  gap:20px;
+  gap: 20px;
   justify-content: center;
-
 }
 
-
+div.proposalStudentCard {
+  min-width: 350px;
+}

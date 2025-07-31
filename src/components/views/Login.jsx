@@ -7,7 +7,7 @@ function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const student = {
+  const student1 = {
     UserID: 276,
     UserFirstName: "Hashim",
     UserLastName: "Abdallah",
@@ -20,6 +20,20 @@ function Login() {
       "https://images.generated.photos/i2FdynijXNPPeSaLirznug1FKnhzAgyDCLxMOAQuPys/rs:fit:256:256/czM6Ly9pY29uczgu/Z3Bob3Rvcy1wcm9k/LnBob3Rvcy92M18w/NTQ3ODg4LmpwZw.jpg",
     UserUserTypeName: "Student",
     UserYearName: "2022-23",
+  };
+
+  const student2 ={
+    UserID: 277,
+    UserFirstName: "Ahmad",
+    UserLastName: "ABDUL KABEER",
+    UserEmail: "K2990629@kingston.ac.uk",
+    UserRegistered: 0,
+    UserLevel: 4,
+    UserYearID: 1,
+    UserUserTypeID: 2,
+    UserImageURL: "https://images.generated.photos/MisXC_ZEtY_OSQvatKbth6GyUEgjX9eS3hzX7J_9ODI/rs:fit:256:256/czM6Ly9pY29uczgu/Z3Bob3Rvcy1wcm9k/LnBob3Rvcy92M18w/NjQxNDMyLmpwZw.jpg",
+    UserUserTypeName: "Student",
+    UserYearName: "2022-23"
   };
 
   const staff = {
@@ -40,8 +54,13 @@ function Login() {
   // State ---------------------------------
   // Handlers ------------------------------
 
-  const handleStudent = () => {
-    login(student);
+  const handleStudent1 = () => {
+    login(student1);
+    navigate("/");
+  };
+
+  const handleStudent2 = () => {
+    login(student2);
     navigate("/");
   };
 
@@ -55,8 +74,13 @@ function Login() {
     <Action.Tray>
       <Action.DefaultAction
         showText
-        buttonText="Login as student"
-        onClick={handleStudent}
+        buttonText="Login as student1"
+        onClick={handleStudent1}
+      />
+       <Action.DefaultAction
+        showText
+        buttonText="Login as student2"
+        onClick={handleStudent2}
       />
       <Action.DefaultAction
         showText
@@ -68,3 +92,4 @@ function Login() {
 }
 
 export default Login;
+
