@@ -65,7 +65,10 @@ function Student() {
             <div className="search-bar-container">
               <SearchBar setResults={setResults} />
               {results && results.length > 0 && (
-                <SearchResultsList results={results} fetchProposals={fetchProposals}/>
+                <SearchResultsList
+                  results={results}
+                  fetchProposals={fetchProposals}
+                />
               )}
             </div>
           </div>
@@ -98,7 +101,16 @@ function Student() {
             <div>
               <ProposalCardContainer>
                 <h2>Accepted</h2>
-                {}
+                {proposals.map(
+                  (invites) =>
+                    invites.ProposalConfirmationID !== null && (
+                      <div key={invites.ProposalID} className="inviteCard">
+                        <div>
+                          <p>{invites.ProposalProposeeName}</p>
+                        </div>
+                      </div>
+                    )
+                )}
               </ProposalCardContainer>
             </div>
             <div>
