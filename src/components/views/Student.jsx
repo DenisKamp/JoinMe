@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import API_URL from "../api/apiURL.js";
 import API from "../api/API.js";
 import { useAuth } from "../auth/useAuth.jsx";
+import useLoad from "../api/useLoad.js";
 function Student() {
   const [results, setResults] = useState(null);
 
@@ -18,6 +19,7 @@ function Student() {
   const myProposalEndpoint = "/proposals";
   const studentsEndpoint = "/users";
   // State.............................
+  const [myProposals, loadProposals] = useLoad(myProposalEndpoint);
 
   const [proposals, setProposals] = useState([]);
   const [loadingProposals, setLoadingProposals] = useState("Loading...");
@@ -54,8 +56,6 @@ function Student() {
   const { loggedInUser } = useAuth();
   const [assessment, setAssessment] = useState(null);
 
-  // Handlers..........................
-
   useEffect(() => {
     async function fetchAssessment() {
       const res = await fetch(`${API_URL}/assessments/${selectedAssessmentID}`);
@@ -67,6 +67,41 @@ function Student() {
     fetchAssessment();
   }, [selectedAssessmentID]);
 
+  // Handlers..........................
+  const handleDelete = async (proposal, onSuccess) => {
+    if (window.confirm("Are you sure you want to delete this proposal?")) {
+      const response = await fetch(
+        `${API_URL}/proposals/${proposal.ProposalID}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (response.ok) {
+        onSuccess();
+      }
+    }
+  };
+  const handleModify = async (proposal, onSuccess) => {
+    if (window.confirm("Are you sure you want to accept this proposal?")) {
+      const response = await fetch(
+        `${API_URL}/proposals/${proposal.ProposalID}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            ProposalConfirmationID: 1, // Set ProposalConfirmationID to 1
+          }),
+        }
+      );
+
+      if (response.ok) {
+        onSuccess();
+      }
+    }
+  };
   // View..............................
 
   return (
@@ -113,6 +148,9 @@ function Student() {
                                 className="invitecancelbtn"
                                 showText
                                 buttonText="Cancel"
+                                onClick={() =>
+                                  handleDelete(invites, fetchProposals)
+                                }
                               />
                             </div>
                           </div>
@@ -145,19 +183,42 @@ function Student() {
                         )
                     )
                 )}
+                {proposals.map(
+                  (invites) =>
+                    invites.ProposeeID === loggedInUser.UserID &&
+                    invites.ProposalConfirmationID !== null &&
+                    invites.ProposalAssessmentID ===
+                      Number(selectedAssessmentID) &&
+                    images.map(
+                      (images) =>
+                        invites.ProposerID === images.UserID && (
+                          <div key={invites.ProposalID}>
+                            <div className="proposalStudentCard">
+                              <img
+                                src={images.UserImageURL}
+                                className="result-image"
+                              />
+                              <p>{invites.ProposalProposerName}</p>
+                            </div>
+                          </div>
+                        )
+                    )
+                )}
               </ProposalCardContainer>
             </div>
             <div>
               <ProposalCardContainer>
                 <h2>Your Invitations</h2>
+
                 {proposals.map(
                   (invites) =>
                     invites.ProposeeID === loggedInUser.UserID &&
+                    invites.ProposalConfirmationID !== 1 &&
                     invites.ProposalAssessmentID ===
                       Number(selectedAssessmentID) &&
                     images.map(
                       (images) =>
-                        invites.ProposeeID === images.UserID && (
+                        invites.ProposerID === images.UserID && (
                           <div key={invites.ProposalID}>
                             <div className="proposalStudentCard">
                               <img
@@ -169,11 +230,17 @@ function Student() {
                                 className="inviteaddbtn"
                                 showText
                                 buttonText="Accept"
+                                onClick={() =>
+                                  handleModify(invites, fetchProposals)
+                                }
                               />
                               <Action.Cancel
                                 className="invitecancelbtn"
                                 showText
-                                buttonText="Cancel"
+                                buttonText="Decline"
+                                onClick={() =>
+                                  handleDelete(invites, fetchProposals)
+                                }
                               />
                             </div>
                           </div>
