@@ -103,7 +103,16 @@ function Student() {
             <div>
               <ProposalCardContainer>
                 <h2>Accepted</h2>
-                {}
+                {proposals.map(
+                  (invites) =>
+                    invites.ProposalConfirmationID !== null && (
+                      <div key={invites.ProposalID} className="inviteCard">
+                        <div>
+                          <p>{invites.ProposalProposeeName}</p>
+                        </div>
+                      </div>
+                    )
+                )}
               </ProposalCardContainer>
             </div>
             <div>
