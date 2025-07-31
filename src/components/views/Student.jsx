@@ -15,10 +15,12 @@ function Student() {
   // Initialisation....................
 
   const myProposalEndpoint = "/proposals";
+  const studentsEndpoint = "/users";
   // State.............................
 
   const [proposals, setProposals] = useState([]);
   const [loadingProposals, setLoadingProposals] = useState("Loading...");
+  const [images, setImages] = useState([]);
 
   const fetchProposals = async () => {
     setLoadingProposals("Loading...");
@@ -28,6 +30,13 @@ function Student() {
       setLoadingProposals(null);
     } else {
       setLoadingProposals("Failed to load proposals.");
+    }
+  };
+
+  const fetchStudentImages = async () => {
+    const res = await API.get(studentsEndpoint);
+    if (res.isSuccess) {
+      setImages(res.result);
     }
   };
 
