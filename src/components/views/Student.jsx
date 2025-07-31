@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, CardContainer, ProposalCardContainer } from "../UI/Card.jsx";
 import { SearchBar } from "../UI/SearchBar.jsx";
 import { SearchResultsList } from "../UI/SearchResultsList.jsx";
+import "../UI/SearchResult.scss";
 import Action from "../UI/Actions.jsx";
 import "./Student.scss";
 import { useParams } from "react-router-dom";
@@ -42,6 +43,10 @@ function Student() {
 
   useEffect(() => {
     fetchProposals();
+  }, []);
+
+  useEffect(() => {
+    fetchStudentImages();
   }, []);
 
   const { selectedAssessmentID } = useParams();
@@ -89,22 +94,29 @@ function Student() {
             <div>
               <ProposalCardContainer>
                 <h2>Invited</h2>
-
                 {proposals.map(
                   (invites) =>
                     invites.ProposerID === loggedInUser.UserID &&
                     invites.ProposalAssessmentID ===
-                      Number(selectedAssessmentID) && (
-                      <div key={invites.ProposalID}>
-                        <div>
-                          <p>{invites.ProposalProposeeName}</p>
-                          <Action.Cancel
-                            className="invitecancelbtn"
-                            showText
-                            buttonText="Cancel"
-                          />
-                        </div>
-                      </div>
+                      Number(selectedAssessmentID) &&
+                    images.map(
+                      (images) =>
+                        invites.ProposeeID === images.UserID && (
+                          <div key={invites.ProposalID}>
+                            <div className="proposalStudentCard">
+                              <img
+                                src={images.UserImageURL}
+                                className="result-image"
+                              />
+                              <p>{invites.ProposalProposeeName}</p>
+                              <Action.Cancel
+                                className="invitecancelbtn"
+                                showText
+                                buttonText="Cancel"
+                              />
+                            </div>
+                          </div>
+                        )
                     )
                 )}
               </ProposalCardContainer>
@@ -117,12 +129,20 @@ function Student() {
                     invites.ProposerID === loggedInUser.UserID &&
                     invites.ProposalConfirmationID !== null &&
                     invites.ProposalAssessmentID ===
-                      Number(selectedAssessmentID) && (
-                      <div key={invites.ProposalID} className="inviteCard">
-                        <div>
-                          <p>{invites.ProposalProposeeName}</p>
-                        </div>
-                      </div>
+                      Number(selectedAssessmentID) &&
+                    images.map(
+                      (images) =>
+                        invites.ProposeeID === images.UserID && (
+                          <div key={invites.ProposalID}>
+                            <div className="proposalStudentCard">
+                              <img
+                                src={images.UserImageURL}
+                                className="result-image"
+                              />
+                              <p>{invites.ProposalProposeeName}</p>
+                            </div>
+                          </div>
+                        )
                     )
                 )}
               </ProposalCardContainer>
@@ -134,22 +154,30 @@ function Student() {
                   (invites) =>
                     invites.ProposeeID === loggedInUser.UserID &&
                     invites.ProposalAssessmentID ===
-                      Number(selectedAssessmentID) && (
-                      <div key={invites.ProposalID} className="inviteCard">
-                        <div>
-                          <p>{invites.ProposalProposerName}</p>
-                          <Action.Submit
-                            className="inviteaddbtn"
-                            showText
-                            buttonText="Accept"
-                          />
-                          <Action.Cancel
-                            className="invitecancelbtn"
-                            showText
-                            buttonText="Cancel"
-                          />
-                        </div>
-                      </div>
+                      Number(selectedAssessmentID) &&
+                    images.map(
+                      (images) =>
+                        invites.ProposeeID === images.UserID && (
+                          <div key={invites.ProposalID}>
+                            <div className="proposalStudentCard">
+                              <img
+                                src={images.UserImageURL}
+                                className="result-image"
+                              />
+                              <p>{invites.ProposalProposerName}</p>
+                              <Action.Submit
+                                className="inviteaddbtn"
+                                showText
+                                buttonText="Accept"
+                              />
+                              <Action.Cancel
+                                className="invitecancelbtn"
+                                showText
+                                buttonText="Cancel"
+                              />
+                            </div>
+                          </div>
+                        )
                     )
                 )}
               </ProposalCardContainer>
