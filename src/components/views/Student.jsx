@@ -1,4 +1,3 @@
-import useLoad from "../api/useLoad.js";
 import { useState } from "react";
 import { Card, CardContainer, ProposalCardContainer } from "../UI/Card.jsx";
 import { SearchBar } from "../UI/SearchBar.jsx";
@@ -8,6 +7,7 @@ import "./Student.scss";
 import { useParams } from "react-router-dom";
 import { useEffect } from "react";
 import API_URL from "../api/apiURL.js";
+import API from "../api/API.js";
 import { useAuth } from "../auth/useAuth.jsx";
 function Student() {
   const [results, setResults] = useState(null);
@@ -17,11 +17,27 @@ function Student() {
   const myProposalEndpoint = "/proposals";
   // State.............................
 
-  const [proposals, loadingProposals] = useLoad(myProposalEndpoint);
+  const [proposals, setProposals] = useState([]);
+  const [loadingProposals, setLoadingProposals] = useState("Loading...");
+
+  const fetchProposals = async () => {
+    setLoadingProposals("Loading...");
+    const res = await API.get(myProposalEndpoint);
+    if (res.isSuccess) {
+      setProposals(res.result);
+      setLoadingProposals(null);
+    } else {
+      setLoadingProposals("Failed to load proposals.");
+    }
+  };
+
+  useEffect(() => {
+    fetchProposals();
+  }, []);
 
   const { selectedAssessmentID } = useParams();
 
-    const { loggedInUser } = useAuth();
+  const { loggedInUser } = useAuth();
   const [assessment, setAssessment] = useState(null);
 
   // Handlers..........................
@@ -49,7 +65,7 @@ function Student() {
             <div className="search-bar-container">
               <SearchBar setResults={setResults} />
               {results && results.length > 0 && (
-                <SearchResultsList results={results} />
+                <SearchResultsList results={results} fetchProposals={fetchProposals}/>
               )}
             </div>
           </div>
@@ -61,22 +77,22 @@ function Student() {
             <div>
               <ProposalCardContainer>
                 <h2>Invited</h2>
-                 
-                {proposals.map((invites) => (
-                  invites.ProposerID === loggedInUser.UserID && (
-                    <div key={invites.ProposalID}>
-                      <div>
-                        <p>{invites.ProposalProposeeName}</p>
-                        <Action.Cancel
-                          className="invitecancelbtn"
-                          showText
-                          buttonText="Cancel"
-                        />
+
+                {proposals.map(
+                  (invites) =>
+                    invites.ProposerID === loggedInUser.UserID && (
+                      <div key={invites.ProposalID}>
+                        <div>
+                          <p>{invites.ProposalProposeeName}</p>
+                          <Action.Cancel
+                            className="invitecancelbtn"
+                            showText
+                            buttonText="Cancel"
+                          />
+                        </div>
                       </div>
-                    </div>
-                  )
-                ))}
-                 
+                    )
+                )}
               </ProposalCardContainer>
             </div>
             <div>
