@@ -132,6 +132,7 @@ function Student() {
                 {proposals.map(
                   (invites) =>
                     invites.ProposerID === loggedInUser.UserID &&
+                    invites.ProposalConfirmationID !== 1 &&
                     invites.ProposalAssessmentID ===
                       Number(selectedAssessmentID) &&
                     images.map(
