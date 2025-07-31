@@ -105,7 +105,10 @@ function Student() {
                 <h2>Accepted</h2>
                 {proposals.map(
                   (invites) =>
-                    invites.ProposalConfirmationID !== null && (
+                    invites.ProposerID === loggedInUser.UserID &&
+                    invites.ProposalConfirmationID !== null &&
+                    invites.ProposalAssessmentID ===
+                      Number(selectedAssessmentID) && (
                       <div key={invites.ProposalID} className="inviteCard">
                         <div>
                           <p>{invites.ProposalProposeeName}</p>
