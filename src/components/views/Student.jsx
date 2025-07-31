@@ -65,7 +65,10 @@ function Student() {
             <div className="search-bar-container">
               <SearchBar setResults={setResults} />
               {results && results.length > 0 && (
-                <SearchResultsList results={results} fetchProposals={fetchProposals}/>
+                <SearchResultsList
+                  results={results}
+                  fetchProposals={fetchProposals}
+                />
               )}
             </div>
           </div>
@@ -80,7 +83,9 @@ function Student() {
 
                 {proposals.map(
                   (invites) =>
-                    invites.ProposerID === loggedInUser.UserID && (
+                    invites.ProposerID === loggedInUser.UserID &&
+                    invites.ProposalAssessmentID ===
+                      Number(selectedAssessmentID) && (
                       <div key={invites.ProposalID}>
                         <div>
                           <p>{invites.ProposalProposeeName}</p>
@@ -106,7 +111,9 @@ function Student() {
                 <h2>Your Invitations</h2>
                 {proposals.map(
                   (invites) =>
-                    invites.ProposeeID === loggedInUser.UserID && (
+                    invites.ProposeeID === loggedInUser.UserID &&
+                    invites.ProposalAssessmentID ===
+                      Number(selectedAssessmentID) && (
                       <div key={invites.ProposalID} className="inviteCard">
                         <div>
                           <p>{invites.ProposalProposerName}</p>
