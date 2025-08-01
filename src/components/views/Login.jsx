@@ -17,12 +17,12 @@ function Login() {
     UserYearID: 1,
     UserUserTypeID: 2,
     UserImageURL:
-      "https://images.generated.photos/i2FdynijXNPPeSaLirznug1FKnhzAgyDCLxMOAQuPys/rs:fit:256:256/czM6Ly9pY29uczgu/Z3Bob3Rvcy1wcm9k/LnBob3Rvcy92M18w/NTQ3ODg4LmpwZw.jpg",
+      "https://images.generated.photos/eL1-OlKDqGf1IaL_b2O8aSj7osDX_eFVHZEoJ0f3ZV0/rs:fit:256:256/czM6Ly9pY29uczgu/Z3Bob3Rvcy1wcm9k/LnBob3Rvcy92M18w/NzYwNjc0LmpwZw.jpg",
     UserUserTypeName: "Student",
     UserYearName: "2022-23",
   };
 
-  const student2 ={
+  const student2 = {
     UserID: 277,
     UserFirstName: "Ahmad",
     UserLastName: "ABDUL KABEER",
@@ -31,9 +31,10 @@ function Login() {
     UserLevel: 4,
     UserYearID: 1,
     UserUserTypeID: 2,
-    UserImageURL: "https://images.generated.photos/MisXC_ZEtY_OSQvatKbth6GyUEgjX9eS3hzX7J_9ODI/rs:fit:256:256/czM6Ly9pY29uczgu/Z3Bob3Rvcy1wcm9k/LnBob3Rvcy92M18w/NjQxNDMyLmpwZw.jpg",
+    UserImageURL:
+      "https://images.generated.photos/MisXC_ZEtY_OSQvatKbth6GyUEgjX9eS3hzX7J_9ODI/rs:fit:256:256/czM6Ly9pY29uczgu/Z3Bob3Rvcy1wcm9k/LnBob3Rvcy92M18w/NjQxNDMyLmpwZw.jpg",
     UserUserTypeName: "Student",
-    UserYearName: "2022-23"
+    UserYearName: "2022-23",
   };
 
   const staff = {
@@ -77,7 +78,7 @@ function Login() {
         buttonText="Login as student1"
         onClick={handleStudent1}
       />
-       <Action.DefaultAction
+      <Action.DefaultAction
         showText
         buttonText="Login as student2"
         onClick={handleStudent2}
@@ -92,4 +93,3 @@ function Login() {
 }
 
 export default Login;
-

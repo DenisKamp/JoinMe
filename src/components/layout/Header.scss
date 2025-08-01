@@ -12,6 +12,9 @@ header {
 
   .loginHeader {
     display: flex;
+    p {
+      align-self: center;
+    }
   }
 
   .user-info {
@@ -21,12 +24,9 @@ header {
   }
 
   p.welcome {
-    justify-self: right;
+    padding-left: 5px;
     color: rgb(0, 132, 255);
-    //position: absolute;
-    left: 45%;
     font-weight: bold;
-    padding-top: 7px;
   }
 
   .ProfileLogo {
