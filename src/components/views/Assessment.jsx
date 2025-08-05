@@ -15,7 +15,7 @@ function Assessment({ assessment, onModify, onDelete }) {
   const assessmentEndpoint = `/assessments/module/${ModuleID}`;
 
   const [moduleData] = useLoad(moduleEndpoint);
-  const [assessments, loadingAssessmentsMessage, loadAssessments] =
+  const [assessments, , loadingAssessmentsMessage, loadAssessments] =
     useLoad(assessmentEndpoint);
 
   const [showForm, setShowForm] = useState(false);

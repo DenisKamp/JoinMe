@@ -1,14 +1,33 @@
 div.proposalCardContainer {
   height: 800px;
-  width: 400px;
+  width: 700px;
   overflow-y: auto;
   border: 1px solid lightgray;
   border-radius: 5px;
   padding: 20px;
-  //display: flex;
-  //flex-wrap: wrap;
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 20px;
+}
+div.proposalInnerCardContainer {
+  height: 800px;
+  width: 600px;
+  overflow-y: auto;
+  border: 1px solid lightgray;
+  border-radius: 5px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 20px;
+}
+div.proposalInnerCardContainer > h3 {
+  width: 100%;
+  margin-bottom: 10px;
+  text-align: center;
+  display: block;
 }
 div.cardContainer {
   border: 1px solid lightgray;
