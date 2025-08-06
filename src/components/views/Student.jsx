@@ -202,6 +202,8 @@ function Student() {
                 setResults={setResults}
                 studentList={workshopStudents}
                 isLoading={loadingWorkshopStudents}
+                proposals={proposals}
+                currentUserID={loggedInUser.UserID}
               />
               {results && results.length > 0 && (
                 <SearchResultsList
