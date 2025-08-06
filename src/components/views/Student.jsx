@@ -16,8 +16,20 @@ import API_URL from "../api/apiURL.js";
 import API from "../api/API.js";
 import { useAuth } from "../auth/useAuth.jsx";
 import useLoad from "../api/useLoad.js";
+
 function Student() {
   const [results, setResults] = useState(null);
+  const [proposals, setProposals] = useState([]);
+  const [loadingProposals, setLoadingProposals] = useState("Loading...");
+  const [images, setImages] = useState([]);
+  const [assessment, setAssessment] = useState(null);
+
+  const [workshopStudents, setWorkshopStudents] = useState([]);
+  const [loadingWorkshopStudents, setLoadingWorkshopStudents] = useState(true);
+  const [workshopName, setWorkshopName] = useState("");
+
+  const { selectedAssessmentID } = useParams();
+  const { loggedInUser } = useAuth();
 
   // Initialisation....................
 
@@ -25,10 +37,6 @@ function Student() {
   const studentsEndpoint = "/users";
   // State.............................
   const [myProposals, loadProposals] = useLoad(myProposalEndpoint);
-
-  const [proposals, setProposals] = useState([]);
-  const [loadingProposals, setLoadingProposals] = useState("Loading...");
-  const [images, setImages] = useState([]);
 
   const fetchProposals = async () => {
     setLoadingProposals("Loading...");
@@ -50,27 +58,79 @@ function Student() {
 
   useEffect(() => {
     fetchProposals();
-  }, []);
-
-  useEffect(() => {
     fetchStudentImages();
   }, []);
 
-  const { selectedAssessmentID } = useParams();
-
-  const { loggedInUser } = useAuth();
-  const [assessment, setAssessment] = useState(null);
-
   useEffect(() => {
-    async function fetchAssessment() {
-      const res = await fetch(`${API_URL}/assessments/${selectedAssessmentID}`);
+    const fetchWorkshopAndAssessmentData = async () => {
+      setLoadingWorkshopStudents(true);
 
-      const data = await res.json();
-      setAssessment(data[0]);
+      const assessmentRes = await API.get(
+        `/assessments/${selectedAssessmentID}`
+      );
+
+      const currentAssessment = assessmentRes.result[0];
+      setAssessment(currentAssessment);
+      const moduleID = currentAssessment.AssessmentModuleID;
+
+      const userModulesRes = await API.get(
+        `/modulemembers/User/${loggedInUser.UserID}`
+      );
+      if (!userModulesRes.isSuccess) {
+        setWorkshopStudents([]);
+        setLoadingWorkshopStudents(false);
+        return;
+      }
+
+      const currentUserMembership = userModulesRes.result.find(
+        (m) => m.ModulememberModuleID === moduleID
+      );
+
+      const workshopID = currentUserMembership?.ModulememberWorkshopID;
+      setWorkshopName(
+        currentUserMembership?.ModulememberWorkshopName ||
+          "No workshop assigned"
+      );
+
+      if (!workshopID) {
+        setWorkshopStudents([]);
+        setLoadingWorkshopStudents(false);
+        return;
+      }
+
+      const allMembersRes = await API.get("/modulemembers");
+      if (!allMembersRes.isSuccess) {
+        setLoadingWorkshopStudents(false);
+        return;
+      }
+
+      const allStudentsRes = await API.get("/Users/Student");
+      if (!allStudentsRes.isSuccess) {
+        setLoadingWorkshopStudents(false);
+        return;
+      }
+
+      const workshopMemberIDs = allMembersRes.result
+        .filter(
+          (m) =>
+            m.ModulememberModuleID === moduleID &&
+            m.ModulememberWorkshopID === workshopID &&
+            m.ModulememberUserID !== loggedInUser.UserID
+        )
+        .map((m) => m.ModulememberUserID);
+
+      const filteredStudents = allStudentsRes.result.filter((student) =>
+        workshopMemberIDs.includes(student.UserID)
+      );
+
+      setWorkshopStudents(filteredStudents);
+      setLoadingWorkshopStudents(false);
+    };
+
+    if (loggedInUser && selectedAssessmentID) {
+      fetchWorkshopAndAssessmentData();
     }
-
-    fetchAssessment();
-  }, [selectedAssessmentID]);
+  }, [loggedInUser, selectedAssessmentID]);
 
   // Handlers..........................
   const handleDelete = async (proposal, onSuccess) => {
@@ -97,7 +157,7 @@ function Student() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            ProposalConfirmationID: 1, // Set ProposalConfirmationID to 1
+            ProposalConfirmationID: 1,
           }),
         }
       );
@@ -118,7 +178,7 @@ function Student() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            ProposalConfirmationID: 2, // Set ProposalConfirmationID to 2
+            ProposalConfirmationID: 2,
           }),
         }
       );
@@ -138,7 +198,11 @@ function Student() {
         <>
           <div className="App">
             <div className="search-bar-container">
-              <SearchBar setResults={setResults} />
+              <SearchBar
+                setResults={setResults}
+                studentList={workshopStudents}
+                isLoading={loadingWorkshopStudents}
+              />
               {results && results.length > 0 && (
                 <SearchResultsList
                   results={results}
@@ -151,12 +215,12 @@ function Student() {
             Proposals for{" "}
             {assessment ? assessment.AssessmentName : "Loading..."}
           </h1>
+          <h2 className="workshop-title">Your Workshop: {workshopName}</h2>
           <div className="proposalCards">
             <div>
               <ProposalCardContainer>
                 <h2>Invited</h2>
                 <ProposalInnerCardContainer>
-                  {/* Sent Container */}
                   <h3>Sent</h3>
 
                   {proposals.map(
@@ -190,7 +254,6 @@ function Student() {
                   )}
                 </ProposalInnerCardContainer>
                 <ProposalInnerCardContainer>
-                  {/* Invited Accepted Container */}
                   <h3>Accepted</h3>
 
                   {proposals.map(
@@ -246,7 +309,6 @@ function Student() {
               <ProposalCardContainer>
                 <h2>Your Invitations</h2>
                 <ProposalInnerCardContainer>
-                  {/* Received invites Container */}
                   <h3>Received</h3>
 
                   {proposals.map(
@@ -289,8 +351,6 @@ function Student() {
                 </ProposalInnerCardContainer>
 
                 <ProposalInnerCardContainer>
-                  {/* Received Accepted Container */}
-
                   <h3>Accepted</h3>
 
                   {proposals.map(

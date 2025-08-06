@@ -37,6 +37,20 @@ function Login() {
     UserYearName: "2022-23",
   };
 
+ const student3 = {
+    UserID: 338,
+    UserFirstName: "Vijay",
+    UserLastName: "CHOWDHURY",
+    UserEmail: "K6442940@kingston.ac.uk",
+    UserRegistered: 0,
+    UserLevel: 4,
+    UserYearID: 1,
+    UserUserTypeID: 2,
+    UserImageURL:
+      "https://images.generated.photos/jX37IA2tPWH3xEC7wvrfh6TUtf5H66hlaXZATLRlx4M/rs:fit:256:256/czM6Ly9pY29uczgu/Z3Bob3Rvcy1wcm9k/LnBob3Rvcy92M18w/MTE0NjU3LmpwZw.jpg",
+    UserUserTypeName: "Student",
+    UserYearName: "2022-23",
+  };
   const staff = {
     UserID: 820,
     UserFirstName: "Graeme",
@@ -65,6 +79,11 @@ function Login() {
     navigate("/");
   };
 
+   const handleStudent3 = () => {
+    login(student3);
+    navigate("/");
+  };
+
   const handleStaff = () => {
     login(staff);
     navigate("/");
@@ -82,6 +101,11 @@ function Login() {
         showText
         buttonText="Login as student2"
         onClick={handleStudent2}
+      />
+       <Action.DefaultAction
+        showText
+        buttonText="Login as student3"
+        onClick={handleStudent3}
       />
       <Action.DefaultAction
         showText
