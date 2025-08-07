@@ -16,20 +16,22 @@ import API_URL from "../api/apiURL.js";
 import API from "../api/API.js";
 import { useAuth } from "../auth/useAuth.jsx";
 import useLoad from "../api/useLoad.js";
+import { WorkshopDetails } from "../entity/workshop/Workshop.jsx";
 
 function Student() {
   const [results, setResults] = useState(null);
   const [proposals, setProposals] = useState([]);
   const [loadingProposals, setLoadingProposals] = useState("Loading...");
   const [images, setImages] = useState([]);
-  const [assessment, setAssessment] = useState(null);
-
-  const [workshopStudents, setWorkshopStudents] = useState([]);
-  const [loadingWorkshopStudents, setLoadingWorkshopStudents] = useState(true);
-  const [workshopName, setWorkshopName] = useState("");
 
   const { selectedAssessmentID } = useParams();
   const { loggedInUser } = useAuth();
+  const {
+    workshopStudents,
+    loadingWorkshopStudents,
+    workshopName,
+    assessment,
+  } = WorkshopDetails(loggedInUser, selectedAssessmentID);
 
   // Initialisation....................
 
@@ -60,77 +62,6 @@ function Student() {
     fetchProposals();
     fetchStudentImages();
   }, []);
-
-  useEffect(() => {
-    const fetchWorkshopAndAssessmentData = async () => {
-      setLoadingWorkshopStudents(true);
-
-      const assessmentRes = await API.get(
-        `/assessments/${selectedAssessmentID}`
-      );
-
-      const currentAssessment = assessmentRes.result[0];
-      setAssessment(currentAssessment);
-      const moduleID = currentAssessment.AssessmentModuleID;
-
-      const userModulesRes = await API.get(
-        `/modulemembers/User/${loggedInUser.UserID}`
-      );
-      if (!userModulesRes.isSuccess) {
-        setWorkshopStudents([]);
-        setLoadingWorkshopStudents(false);
-        return;
-      }
-
-      const currentUserMembership = userModulesRes.result.find(
-        (m) => m.ModulememberModuleID === moduleID
-      );
-
-      const workshopID = currentUserMembership?.ModulememberWorkshopID;
-      setWorkshopName(
-        currentUserMembership?.ModulememberWorkshopName ||
-          "No workshop assigned"
-      );
-
-      if (!workshopID) {
-        setWorkshopStudents([]);
-        setLoadingWorkshopStudents(false);
-        return;
-      }
-
-      const allMembersRes = await API.get("/modulemembers");
-      if (!allMembersRes.isSuccess) {
-        setLoadingWorkshopStudents(false);
-        return;
-      }
-
-      const allStudentsRes = await API.get("/Users/Student");
-      if (!allStudentsRes.isSuccess) {
-        setLoadingWorkshopStudents(false);
-        return;
-      }
-
-      const workshopMemberIDs = allMembersRes.result
-        .filter(
-          (m) =>
-            m.ModulememberModuleID === moduleID &&
-            m.ModulememberWorkshopID === workshopID &&
-            m.ModulememberUserID !== loggedInUser.UserID
-        )
-        .map((m) => m.ModulememberUserID);
-
-      const filteredStudents = allStudentsRes.result.filter((student) =>
-        workshopMemberIDs.includes(student.UserID)
-      );
-
-      setWorkshopStudents(filteredStudents);
-      setLoadingWorkshopStudents(false);
-    };
-
-    if (loggedInUser && selectedAssessmentID) {
-      fetchWorkshopAndAssessmentData();
-    }
-  }, [loggedInUser, selectedAssessmentID]);
 
   // Handlers..........................
   const handleDelete = async (proposal, onSuccess) => {
