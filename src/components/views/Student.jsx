@@ -26,8 +26,12 @@ function Student() {
 
   const { selectedAssessmentID } = useParams();
   const { loggedInUser } = useAuth();
-  const [workshopStudents, loadingWorkshopStudents, workshopName, assessment] =
-    WorkshopDetails(loggedInUser, selectedAssessmentID);
+  const {
+    workshopStudents,
+    loadingWorkshopStudents,
+    workshopName,
+    assessment,
+  } = WorkshopDetails(loggedInUser, selectedAssessmentID);
 
   // Initialisation....................
 
