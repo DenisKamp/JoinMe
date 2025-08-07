@@ -16,6 +16,8 @@ import API_URL from "../api/apiURL.js";
 import API from "../api/API.js";
 import { useAuth } from "../auth/useAuth.jsx";
 import useLoad from "../api/useLoad.js";
+import ProposalList2 from "../UI/ProposalsList2.jsx";
+import ProposalsList2 from "../UI/ProposalsList2.jsx";
 
 function Student() {
   const [results, setResults] = useState(null);
@@ -192,224 +194,23 @@ function Student() {
 
   return (
     <>
-      {!proposals ? (
-        <p>{loadingProposals}</p>
-      ) : (
-        <>
-          <div className="App">
-            <div className="search-bar-container">
-              <SearchBar
-                setResults={setResults}
-                studentList={workshopStudents}
-                isLoading={loadingWorkshopStudents}
-                proposals={proposals}
-                currentUserID={loggedInUser.UserID}
-              />
-              {results && results.length > 0 && (
-                <SearchResultsList
-                  results={results}
-                  fetchProposals={fetchProposals}
-                />
-              )}
-            </div>
-          </div>
-          <h1>
-            Proposals for{" "}
-            {assessment ? assessment.AssessmentName : "Loading..."}
-          </h1>
-          <h2 className="workshop-title">Your Workshop: {workshopName}</h2>
-          <div className="proposalCards">
-            <div>
-              <ProposalCardContainer>
-                <h2>Invited</h2>
-                <ProposalInnerCardContainer>
-                  <h3>Sent</h3>
-
-                  {proposals.map(
-                    (invites) =>
-                      invites.ProposerID === loggedInUser.UserID &&
-                      invites.ProposalConfirmationID !== 1 &&
-                      invites.ProposalAssessmentID ===
-                        Number(selectedAssessmentID) &&
-                      images.map(
-                        (images) =>
-                          invites.ProposeeID === images.UserID && (
-                            <div key={invites.ProposalID}>
-                              <div className="proposalStudentCard">
-                                <img
-                                  src={images.UserImageURL}
-                                  className="result-image"
-                                />
-                                <p>{invites.ProposalProposeeName}</p>
-                                <Action.Cancel
-                                  className="invitecancelbtn"
-                                  showText
-                                  buttonText="Cancel"
-                                  onClick={() =>
-                                    handleDelete(invites, fetchProposals)
-                                  }
-                                />
-                              </div>
-                            </div>
-                          )
-                      )
-                  )}
-                </ProposalInnerCardContainer>
-                <ProposalInnerCardContainer>
-                  <h3>Accepted</h3>
-
-                  {proposals.map(
-                    (invites) =>
-                      invites.ProposerID === loggedInUser.UserID &&
-                      invites.ProposalConfirmationID === 1 &&
-                      invites.ProposalAssessmentID ===
-                        Number(selectedAssessmentID) &&
-                      images.map(
-                        (images) =>
-                          invites.ProposeeID === images.UserID && (
-                            <div key={invites.ProposalID}>
-                              <div className="proposalStudentCard">
-                                <img
-                                  src={images.UserImageURL}
-                                  className="result-image"
-                                />
-                                <p>{invites.ProposalProposeeName}</p>
-                              </div>
-                            </div>
-                          )
-                      )
-                  )}
-                </ProposalInnerCardContainer>
-                <ProposalInnerCardContainer>
-                  {/* Invited Declined Container */}
-                  <h3>Declined</h3>
-                  {proposals.map(
-                    (invites) =>
-                      invites.ProposerID === loggedInUser.UserID &&
-                      invites.ProposalConfirmationID === 2 &&
-                      invites.ProposalAssessmentID ===
-                        Number(selectedAssessmentID) &&
-                      images.map(
-                        (images) =>
-                          invites.ProposeeID === images.UserID && (
-                            <div key={invites.ProposalID}>
-                              <div className="proposalStudentCard">
-                                <img
-                                  src={images.UserImageURL}
-                                  className="result-image"
-                                />
-                                <p>{invites.ProposalProposeeName}</p>
-                              </div>
-                            </div>
-                          )
-                      )
-                  )}
-                </ProposalInnerCardContainer>
-              </ProposalCardContainer>
-            </div>
-            <div>
-              <ProposalCardContainer>
-                <h2>Your Invitations</h2>
-                <ProposalInnerCardContainer>
-                  <h3>Received</h3>
-
-                  {proposals.map(
-                    (invites) =>
-                      invites.ProposeeID === loggedInUser.UserID &&
-                      invites.ProposalConfirmationID === null &&
-                      invites.ProposalAssessmentID ===
-                        Number(selectedAssessmentID) &&
-                      images.map(
-                        (images) =>
-                          invites.ProposerID === images.UserID && (
-                            <div key={invites.ProposalID}>
-                              <div className="proposalStudentCard">
-                                <img
-                                  src={images.UserImageURL}
-                                  className="result-image"
-                                />
-                                <p>{invites.ProposalProposerName}</p>
-                                <Action.Submit
-                                  className="inviteaddbtn"
-                                  showText
-                                  buttonText="Accept"
-                                  onClick={() =>
-                                    handleModifyAccept(invites, fetchProposals)
-                                  }
-                                />
-                                <Action.Cancel
-                                  className="invitecancelbtn"
-                                  showText
-                                  buttonText="Decline"
-                                  onClick={() =>
-                                    handleModifyDecline(invites, fetchProposals)
-                                  }
-                                />
-                              </div>
-                            </div>
-                          )
-                      )
-                  )}
-                </ProposalInnerCardContainer>
-
-                <ProposalInnerCardContainer>
-                  <h3>Accepted</h3>
-
-                  {proposals.map(
-                    (invites) =>
-                      invites.ProposeeID === loggedInUser.UserID &&
-                      invites.ProposalConfirmationID === 1 &&
-                      invites.ProposalAssessmentID ===
-                        Number(selectedAssessmentID) &&
-                      images.map(
-                        (images) =>
-                          invites.ProposerID === images.UserID && (
-                            <div key={invites.ProposalID}>
-                              <div className="proposalStudentCard">
-                                <img
-                                  src={images.UserImageURL}
-                                  className="result-image"
-                                />
-                                <p>{invites.ProposalProposerName}</p>
-                              </div>
-                            </div>
-                          )
-                      )
-                  )}
-                </ProposalInnerCardContainer>
-
-                <ProposalInnerCardContainer>
-                  {/* Received Declined Container */}
-
-                  <h3>Declined</h3>
-
-                  {proposals.map(
-                    (invites) =>
-                      invites.ProposeeID === loggedInUser.UserID &&
-                      invites.ProposalConfirmationID === 2 &&
-                      invites.ProposalAssessmentID ===
-                        Number(selectedAssessmentID) &&
-                      images.map(
-                        (images) =>
-                          invites.ProposerID === images.UserID && (
-                            <div key={invites.ProposalID}>
-                              <div className="proposalStudentCard">
-                                <img
-                                  src={images.UserImageURL}
-                                  className="result-image"
-                                />
-                                <p>{invites.ProposalProposerName}</p>
-                              </div>
-                            </div>
-                          )
-                      )
-                  )}
-                </ProposalInnerCardContainer>
-              </ProposalCardContainer>
-            </div>
-          </div>
-        </>
-      )}
+      <div className="search-bar-container">
+        <SearchBar
+          setResults={setResults}
+          studentList={workshopStudents}
+          isLoading={loadingWorkshopStudents}
+          proposals={proposals}
+          currentUserID={loggedInUser.UserID}
+        />
+        {results && results.length > 0 && (
+          <SearchResultsList
+            results={results}
+            fetchProposals={fetchProposals}
+            selectedAssessmentID={selectedAssessmentID} // Pass the prop here!
+          />
+        )}
+      </div>
+      <ProposalsList2 />
     </>
   );
 }
