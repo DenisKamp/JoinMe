@@ -10,7 +10,7 @@ import API from "../api/API.js";
 import { useAuth } from "../auth/useAuth.jsx";
 import useLoad from "../api/useLoad.js";
 import { WorkshopDetails } from "../entity/workshop/Workshop.jsx";
-import { ProposalList } from "./ProposalList.jsx";
+import ProposalList from "./ProposalList.jsx";
 
 function Student() {
   const [results, setResults] = useState(null);
