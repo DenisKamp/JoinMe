@@ -1,14 +1,7 @@
 import { useState } from "react";
-import {
-  Card,
-  CardContainer,
-  ProposalCardContainer,
-  ProposalInnerCardContainer,
-} from "../UI/Card.jsx";
 import { SearchBar } from "../UI/SearchBar.jsx";
 import { SearchResultsList } from "../UI/SearchResultsList.jsx";
 import "../UI/SearchResult.scss";
-import Action from "../UI/Actions.jsx";
 import "./Student.scss";
 import { useParams } from "react-router-dom";
 import { useEffect } from "react";
@@ -16,8 +9,7 @@ import API_URL from "../api/apiURL.js";
 import API from "../api/API.js";
 import { useAuth } from "../auth/useAuth.jsx";
 import useLoad from "../api/useLoad.js";
-import ProposalList2 from "../UI/ProposalsList2.jsx";
-import ProposalsList2 from "../UI/ProposalsList2.jsx";
+import ProposalList from "./ProposalList.jsx";
 
 function Student() {
   const [results, setResults] = useState(null);
@@ -194,23 +186,46 @@ function Student() {
 
   return (
     <>
-      <div className="search-bar-container">
-        <SearchBar
-          setResults={setResults}
-          studentList={workshopStudents}
-          isLoading={loadingWorkshopStudents}
-          proposals={proposals}
-          currentUserID={loggedInUser.UserID}
-        />
-        {results && results.length > 0 && (
-          <SearchResultsList
-            results={results}
+      {!proposals ? (
+        <p>{loadingProposals}</p>
+      ) : (
+        <>
+          <div className="App">
+            <div className="search-bar-container">
+              <SearchBar
+                setResults={setResults}
+                studentList={workshopStudents}
+                isLoading={loadingWorkshopStudents}
+                proposals={proposals}
+                currentUserID={loggedInUser.UserID}
+              />
+              {results && results.length > 0 && (
+                <SearchResultsList
+                  results={results}
+                  fetchProposals={fetchProposals}
+                />
+              )}
+            </div>
+          </div>
+          <h1>
+            Proposals for{" "}
+            {assessment ? assessment.AssessmentName : "Loading..."}
+          </h1>
+
+          <h2 className="workshop-title">Your Workshop: {workshopName}</h2>
+
+          <ProposalList
+            proposals={proposals}
+            images={images}
+            selectedAssessmentID={selectedAssessmentID}
+            loggedInUser={loggedInUser}
             fetchProposals={fetchProposals}
-            selectedAssessmentID={selectedAssessmentID} // Pass the prop here!
+            handleDelete={handleDelete}
+            handleModifyAccept={handleModifyAccept}
+            handleModifyDecline={handleModifyDecline}
           />
-        )}
-      </div>
-      <ProposalsList2 />
+        </>
+      )}
     </>
   );
 }
