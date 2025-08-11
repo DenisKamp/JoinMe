@@ -4,7 +4,7 @@ import { useModal, Modal } from '../../UI/Modal.jsx';
 import API from '../../api/API.js';
 import Action from '../../UI/Actions.jsx';
 import AssessmentForm from './AssessmentForm.jsx';
-import { Alert, Confirm, Error } from '../../UI/Notifications.jsx';
+import { Alert,Confirm,Error } from '../../UI/ModalNotification.jsx';
 import './AssessmentCrudler.scss';
 
 function AssessmentCrudler({ getAssessmentEndpoint }) {
@@ -18,11 +18,18 @@ function AssessmentCrudler({ getAssessmentEndpoint }) {
   const [showConfirm, confirmContent, openConfirm, closeConfirm] = useModal(false);
   const [showError, errorContent, openError, closeError] = useModal(false);
   const [selectedAssessment, setSelectedAssessment] = useState(null);
-
+  const [isReadOnly, setIsReadOnly] = useState(false);
 
   const openModifyForm = (assessment) => {
     setSelectedAssessment(assessment);
+     setIsReadOnly(false);
     openForm('Edit Assessment');
+  };
+
+   const openViewForm = (assessment) => {
+    setSelectedAssessment(assessment);
+    setIsReadOnly(true);
+    openForm('View Assessment Details');
   };
 
   const openDeleteConfirmation = (assessment) => {
@@ -37,10 +44,21 @@ function AssessmentCrudler({ getAssessmentEndpoint }) {
     checkSuccess(result, 'Assessment successfully updated');
   };
 
-  const handleDelete = async (assessment) => {
-    const deleteEndpoint = `${assessmentsEndpoint}/${assessment.AssessmentID}`;
-    const result = await API.delete(deleteEndpoint);
-    checkSuccess(result, 'Assessment successfully deleted');
+ const handleDelete = async () => {
+    const result = await API.delete(`${assessmentsEndpoint}/${selectedAssessment.AssessmentID}`);
+    closeConfirm();
+    if (result.isSuccess) {
+      openAlert('Assessment successfully deleted');
+      await loadAssessments(getAssessmentEndpoint);
+    } else {
+      openError(result.message);
+    }
+  };
+
+  const handleSuccess = async () => {
+    closeForm();
+    openAlert('Assessment successfully added');
+    await loadAssessments(getAssessmentEndpoint);
   };
 
   const checkSuccess = async (result, successMessage) => {
@@ -57,7 +75,8 @@ function AssessmentCrudler({ getAssessmentEndpoint }) {
         <AssessmentForm
           initialValues={selectedAssessment}
           onCancel={closeForm}
-          onSuccess={closeForm}
+          onSuccess={handleSuccess}
+          readOnly={isReadOnly}
         />
       </Modal>
 
@@ -65,7 +84,7 @@ function AssessmentCrudler({ getAssessmentEndpoint }) {
       <Confirm
         show={showConfirm}
         message={confirmContent}
-        onConfirm={() => handleDelete(selectedAssessment)}
+        onConfirm={handleDelete}
         onDismiss={closeConfirm}
       />
       <Error show={showError} message={errorContent} onDismiss={closeError} />
@@ -77,6 +96,10 @@ function AssessmentCrudler({ getAssessmentEndpoint }) {
           assessments.map((assessment) => (
             <div className="assessmentCard" key={assessment.AssessmentID}>
               <p className="assessmentName">{assessment.AssessmentName}</p>
+                 <Action.View 
+                 showText 
+                 buttonText="View" 
+                 onClick={() => openViewForm(assessment)} />
               <Action.Modify
                 showText
                 buttonText="Edit"

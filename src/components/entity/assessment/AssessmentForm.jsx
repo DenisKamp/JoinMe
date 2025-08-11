@@ -5,7 +5,8 @@ import API from "../../api/API.js";
 import { useParams } from "react-router-dom";
 import Action from "../../UI/Actions.jsx";
 import "./AssessmentForm.scss";
-
+import { useModal } from "../../UI/Modal.jsx";
+import { Confirm,Error } from "../../UI/ModalNotification.jsx";
 const initialAssessment = {
   AssessmentName: null,
   AssessmentModuleID: null,
@@ -61,35 +62,49 @@ function AssessmentForm({
   );
   const [assesmentTypes] = useLoad(assessmentTypeEndpoint);
 
+  const [showConfirm, confirmContent, openConfirm, closeConfirm] = useModal(false);
+  const [showError, errorContent, openError, closeError] = useModal(false);
+  
   //Handlers----------------------
   const handleChange = (event) => {
     const { name, value } = event.target;
     setAssessment({ ...assessment, [name]: conformance.html2js[name](value) });
   };
 
+const handleConfirm = () => {
+    const action = assessment.AssessmentID ? 'update' : 'create';
+    openConfirm(`Are you sure you want to ${action} this assessment?`);
+  };
+  
   const handleSubmit = async () => {
-    const payload = {
-      ...assessment,
-      AssessmentModuleID: ModuleID,
-    };
+      closeConfirm();
 
     let result;
-    if (payload.AssessmentID) {
-      // Edit mode: PUT
-      result = await API.put(
-        `${postAssessmentEndpoint}/${payload.AssessmentID}`,
-        payload
-      );
+    if (assessment.AssessmentID) {
+  
+      result = await API.put(`${postAssessmentEndpoint}/${assessment.AssessmentID}`,assessment);
     } else {
       // Add mode: POST
-      result = await API.post(postAssessmentEndpoint, payload);
+      result = await API.post(postAssessmentEndpoint, assessment);
     }
-    if (result.isSuccess) onSuccess();
-    else alert(result.message);
+    if (result.isSuccess) 
+      {onSuccess();
+      }
+    else{
+     alert(result.message);
+    }
   };
 
   //View---------------------------------
   return (
+    <>
+     <Confirm
+        show={showConfirm}
+        message={confirmContent}
+        onConfirm={handleSubmit}
+        onDismiss={closeConfirm}
+      />
+      <Error show={showError} message={errorContent} onDismiss={closeError} />
     <div className="assessmentForm">
       <div className="FormTray">
         <label>
@@ -204,11 +219,12 @@ function AssessmentForm({
 
       <Action.Tray>
         {!readOnly && (
-          <Action.Submit className={"add"} showText onClick={handleSubmit} />
+          <Action.Submit className={"add"} showText onClick={handleConfirm} />
         )}
         <Action.Cancel className={"cancel"} showText onClick={onCancel} />
       </Action.Tray>
     </div>
+    </>
   );
 }
 

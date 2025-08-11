@@ -4,7 +4,7 @@ import useLoad from "../api/useLoad.js";
 import Action from "../UI/Actions.jsx";
 import AssessmentForm from "../entity/assessment/AssessmentForm.jsx";
 import "./Assessment.scss";
-import AssessmentCrudler from "../entity/assessment/AssessmentCrudler.jsx";
+import {Modal,useModal} from "../UI/Modal.jsx";
 import { NavLink, useParams } from "react-router-dom";
 import API_URL from "../api/apiURL.js";
 
