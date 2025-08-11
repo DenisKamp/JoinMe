@@ -36,4 +36,12 @@ header {
     //position: absolute;
     //left: 79%;
   }
+
+
+  .notification-profileimage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
 }

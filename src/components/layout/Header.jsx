@@ -1,6 +1,7 @@
 import "./Header.scss";
 import { useAuth } from "../auth/useAuth.jsx";
 import "../Views/Student.scss";
+import Notifications from "./Notifications.jsx";
 
 function Header() {
   const { loggedInUser } = useAuth();
@@ -9,11 +10,15 @@ function Header() {
       <h1>JoinMe</h1>
       <div className="loginHeader">
         {loggedInUser ? (
+          <div className="notification-profileimage">
+          <Notifications></Notifications>
+
           <img
             src={loggedInUser.UserImageURL}
             alt={loggedInUser.UserFirstName}
             className="result-image"
           />
+          </div>
         ) : (
           <svg
             xmlns="http://www.w3.org/2000/svg"
