@@ -7,19 +7,19 @@ $color-background: #ffffff;
 $color-label: #555555;
 $input-padding: 5px;
 $border-radius: 4px;
-$form-gap: 24px;
+$form-gap: 12px;
 $transition-speed: 0.2s;
 
 .assessmentForm {
- max-width:500px;
+ max-width: 500px;
   margin-left: auto;
+  
   margin-right: auto;
   justify-content: center;
   align-items: center;
   padding: $form-gap;
   border: 1px solid $color-border;
   border-radius: $border-radius * 2;
-  //background-color: #f9f9f9;
   background-image: -moz-radial-gradient(#f9f9f9, #f9f7f7);
   display: flex;
   flex-direction: column;
