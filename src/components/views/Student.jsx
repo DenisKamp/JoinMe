@@ -11,10 +11,11 @@ import { useAuth } from "../auth/useAuth.jsx";
 import useLoad from "../api/useLoad.js";
 import { WorkshopDetails } from "../entity/workshop/Workshop.jsx";
 import ProposalList from "./ProposalList.jsx";
-
+import HeaderNotifications from "../layout/HeaderNotifications.jsx";
 function Student() {
   const [results, setResults] = useState(null);
   const [proposals, setProposals] = useState([]);
+  const [userNotifications, setUserNotifications] = useState([]);
   const [loadingProposals, setLoadingProposals] = useState("Loading...");
   const [images, setImages] = useState([]);
 
@@ -93,6 +94,25 @@ function Student() {
     }
   };
 
+  const handleModifyAcknowledgement = async (proposal, onSuccess) => {
+    const response = await fetch(
+      `${API_URL}/proposals/${proposal.ProposalID}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ProposalConfirmationAcknowledgement: 1,
+        }),
+      }
+    );
+
+    if (response.ok) {
+      onSuccess();
+    }
+  };
+
   const handleModifyDecline = async (proposal, onSuccess) => {
     if (window.confirm("Are you sure you want to decline this proposal?")) {
       const response = await fetch(
@@ -113,6 +133,7 @@ function Student() {
       }
     }
   };
+
   // View..............................
 
   return (
@@ -154,6 +175,8 @@ function Student() {
             handleDelete={handleDelete}
             handleModifyAccept={handleModifyAccept}
             handleModifyDecline={handleModifyDecline}
+            handleModifyAcknowledgement={handleModifyAcknowledgement}
+            setUserNotifications={setUserNotifications}
           />
         </>
       )}

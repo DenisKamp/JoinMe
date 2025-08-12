@@ -2,8 +2,9 @@ import {
   ProposalCardContainer,
   ProposalInnerCardContainer,
 } from "../UI/Card.jsx";
-
+import { useState } from "react";
 import Action from "../UI/Actions.jsx";
+import HeaderNotifications from "../layout/HeaderNotifications.jsx";
 
 function ProposalList({
   proposals,
@@ -14,6 +15,9 @@ function ProposalList({
   selectedAssessmentID,
   loggedInUser,
   fetchProposals,
+  handleModifyAcknowledgement,
+  userNotifications,
+  setUserNotifications,
 }) {
   return (
     <div className="proposalCards">
@@ -70,6 +74,20 @@ function ProposalList({
                             className="result-image"
                           />
                           <p>{invites.ProposalProposeeName}</p>
+                          {invites.ProposalConfirmationAcknowledgement ===
+                            0 && (
+                            <Action.DefaultAction
+                              showText
+                              buttonText="Mark as Read"
+                              onClick={() => {
+                                handleModifyAcknowledgement(
+                                  invites,
+                                  fetchProposals
+                                );
+                                setUserNotifications((prev) => prev.slice(1)); // Remove first notification
+                              }}
+                            />
+                          )}
                         </div>
                       </div>
                     )
