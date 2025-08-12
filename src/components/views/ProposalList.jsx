@@ -4,7 +4,7 @@ import {
 } from "../UI/Card.jsx";
 import { useState } from "react";
 import Action from "../UI/Actions.jsx";
-import HeaderNotifications from "../layout/HeaderNotifications.jsx";
+import { updateNotificationsFromOutside } from "../layout/HeaderNotifications.jsx";
 
 function ProposalList({
   proposals,
@@ -16,8 +16,6 @@ function ProposalList({
   loggedInUser,
   fetchProposals,
   handleModifyAcknowledgement,
-  userNotifications,
-  setUserNotifications,
 }) {
   return (
     <div className="proposalCards">
@@ -84,7 +82,7 @@ function ProposalList({
                                   invites,
                                   fetchProposals
                                 );
-                                setUserNotifications((prev) => prev.slice(1)); // Remove first notification
+                                if (updateNotificationsFromOutside) { updateNotificationsFromOutside((prev) => prev.slice(1)); }
                               }}
                             />
                           )}
@@ -112,6 +110,20 @@ function ProposalList({
                             className="result-image"
                           />
                           <p>{invites.ProposalProposeeName}</p>
+                          {invites.ProposalConfirmationAcknowledgement ===
+                            0 && (
+                            <Action.DefaultAction
+                              showText
+                              buttonText="Mark as Read"
+                              onClick={() => {
+                                handleModifyAcknowledgement(
+                                  invites,
+                                  fetchProposals
+                                );
+                                if (updateNotificationsFromOutside) { updateNotificationsFromOutside((prev) => prev.slice(1)); }
+                              }}
+                            />
+                          )}
                         </div>
                       </div>
                     )
@@ -145,17 +157,19 @@ function ProposalList({
                             className="inviteaddbtn"
                             showText
                             buttonText="Accept"
-                            onClick={() =>
-                              handleModifyAccept(invites, fetchProposals)
-                            }
+                            onClick={() => {
+                              handleModifyAccept(invites, fetchProposals);
+                              if (updateNotificationsFromOutside) { updateNotificationsFromOutside((prev) => prev.slice(1)); }
+                            }}
                           />
                           <Action.Cancel
                             className="invitecancelbtn"
                             showText
                             buttonText="Decline"
-                            onClick={() =>
-                              handleModifyDecline(invites, fetchProposals)
-                            }
+                            onClick={() => {
+                              handleModifyDecline(invites, fetchProposals);
+                              if (updateNotificationsFromOutside) { updateNotificationsFromOutside((prev) => prev.slice(1)); }
+                            }}
                           />
                         </div>
                       </div>

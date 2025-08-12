@@ -7,45 +7,39 @@ import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import "./HeaderNotifications.scss";
 
+let updateNotificationsFromOutside;
+
 function HeaderNotifications() {
   const myProposalEndpoint = "/proposals";
 
   /* const [proposals, setProposals, loadingProposals, setLoadingProposals] =
     useLoad(myProposalEndpoint);*/
 
-  const [proposals, setProposals] = useState([]);
-  const [loadingProposals, setLoadingProposals] = useState("Loading...");
+  const [userNotifications, setUserNotifications] = useState([]);
 
   const { loggedInUser } = useAuth();
-
-  const notifications = proposals
-    ? proposals.filter((notifications) => {
-        return (
-          notifications.ProposalConfirmationAcknowledgement === 0 &&
-          ((notifications.ProposerID === loggedInUser.UserID &&
-            (notifications.ProposalConfirmationID === 1 ||
-              notifications.ProposalConfirmationID === 2)) ||
-            (notifications.ProposeeID === loggedInUser.UserID &&
-              notifications.ProposalConfirmationID === null))
-        );
-      })
-    : [];
-
-  const [userNotifications, setUserNotifications] = useState(notifications);
+  
   const fetchProposals = async () => {
-    setLoadingProposals("Loading...");
     const res = await API.get(myProposalEndpoint);
-    if (res.isSuccess) {
-      setProposals(res.result);
-      setLoadingProposals(null);
-    } else {
-      setLoadingProposals("Failed to load proposals.");
+    if (res.isSuccess && loggedInUser) {
+      const filtered = res.result.filter((n) => {
+        return (
+          n.ProposalConfirmationAcknowledgement === 0 &&
+          ((n.ProposerID === loggedInUser.UserID &&
+            (n.ProposalConfirmationID === 1 || n.ProposalConfirmationID === 2)) ||
+            (n.ProposeeID === loggedInUser.UserID &&
+              n.ProposalConfirmationID === null))
+        );
+      });
+      setUserNotifications(filtered);
     }
   };
 
   useEffect(() => {
     fetchProposals();
+    updateNotificationsFromOutside = setUserNotifications;
   }, []);
+
 
   return (
     <div>
@@ -62,5 +56,5 @@ function HeaderNotifications() {
     </div>
   );
 }
-
+export { updateNotificationsFromOutside };
 export default HeaderNotifications;

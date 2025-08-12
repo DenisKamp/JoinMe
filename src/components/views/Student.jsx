@@ -11,11 +11,9 @@ import { useAuth } from "../auth/useAuth.jsx";
 import useLoad from "../api/useLoad.js";
 import { WorkshopDetails } from "../entity/workshop/Workshop.jsx";
 import ProposalList from "./ProposalList.jsx";
-import HeaderNotifications from "../layout/HeaderNotifications.jsx";
 function Student() {
   const [results, setResults] = useState(null);
   const [proposals, setProposals] = useState([]);
-  const [userNotifications, setUserNotifications] = useState([]);
   const [loadingProposals, setLoadingProposals] = useState("Loading...");
   const [images, setImages] = useState([]);
 
@@ -176,7 +174,6 @@ function Student() {
             handleModifyAccept={handleModifyAccept}
             handleModifyDecline={handleModifyDecline}
             handleModifyAcknowledgement={handleModifyAcknowledgement}
-            setUserNotifications={setUserNotifications}
           />
         </>
       )}
