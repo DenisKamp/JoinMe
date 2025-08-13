@@ -156,6 +156,8 @@ function AssessmentForm({
                   assessment.AssessmentAssessmenttypeID
                 )}
                 onChange={handleChange}
+                disabled={readOnly}
+                readOnly={readOnly}
               >
                 <option value="0">None selected</option>
 

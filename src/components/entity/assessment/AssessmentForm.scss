@@ -23,7 +23,16 @@ $transition-speed: 0.2s;
   display: flex;
   flex-direction: column;
   gap: $form-gap;
-
+ 
+  input[readOnly],
+  select[readOnly] {
+    border: none;
+   background-color: transparent;
+    padding-left: 0;
+    -webkit-appearance: none; 
+    -moz-appearance: none;
+    appearance: none;
+  }
   .FormTray {
     width: 100%;
     display: grid;
