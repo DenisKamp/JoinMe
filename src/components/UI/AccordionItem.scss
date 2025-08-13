@@ -1,0 +1,38 @@
+.accordion-item {
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.accordion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+  background-color: #f7f7f7;
+  cursor: pointer;
+  transition: background-color 0.3s;
+
+  &:hover {
+    background-color: #eaeaea;
+  }
+  
+  &.expanded {
+    background-color: #e3e3e3;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+.accordion-icon {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.accordion-content {
+  padding: 15px;
+}
