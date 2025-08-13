@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom";
 import Action from "../../UI/Actions.jsx";
 import "./AssessmentForm.scss";
 import { useModal } from "../../UI/Modal.jsx";
-import { Confirm,Error } from "../../UI/ModalNotification.jsx";
+import { Confirm, Error } from "../../UI/ModalNotification.jsx";
 const initialAssessment = {
   AssessmentName: null,
   AssessmentModuleID: null,
@@ -55,175 +55,178 @@ function AssessmentForm({
   const { ModuleID } = useParams();
 
   //State---------------------------------
+
   const [assessment, setAssessment] = useState(
     initialValues
       ? { ...initialAssessment, ...initialValues }
-      : initialAssessment
+      : { ...initialAssessment, AssessmentModuleID: parseInt(ModuleID) }
   );
   const [assesmentTypes] = useLoad(assessmentTypeEndpoint);
 
-  const [showConfirm, confirmContent, openConfirm, closeConfirm] = useModal(false);
-  const [showError, errorContent, openError, closeError] = useModal(false);
-  
+  const [showConfirm, confirmContent, openConfirm, closeConfirm] =
+    useModal(false);
+  const [showError, errorContent, closeError] = useModal(false);
+
   //Handlers----------------------
   const handleChange = (event) => {
     const { name, value } = event.target;
     setAssessment({ ...assessment, [name]: conformance.html2js[name](value) });
   };
 
-const handleConfirm = () => {
-    const action = assessment.AssessmentID ? 'update' : 'create';
+  const handleConfirm = () => {
+    const action = assessment.AssessmentID ? "update" : "create";
     openConfirm(`Are you sure you want to ${action} this assessment?`);
   };
-  
+
   const handleSubmit = async () => {
-      closeConfirm();
+    closeConfirm();
 
     let result;
     if (assessment.AssessmentID) {
-  
-      result = await API.put(`${postAssessmentEndpoint}/${assessment.AssessmentID}`,assessment);
+      result = await API.put(
+        `${postAssessmentEndpoint}/${assessment.AssessmentID}`,
+        assessment
+      );
     } else {
       // Add mode: POST
       result = await API.post(postAssessmentEndpoint, assessment);
     }
-    if (result.isSuccess) 
-      {onSuccess();
-      }
-    else{
-     alert(result.message);
+    if (result.isSuccess) {
+      onSuccess();
+    } else {
+      alert(result.message);
     }
   };
 
   //View---------------------------------
   return (
     <>
-     <Confirm
+      <Confirm
         show={showConfirm}
         message={confirmContent}
         onConfirm={handleSubmit}
         onDismiss={closeConfirm}
       />
       <Error show={showError} message={errorContent} onDismiss={closeError} />
-    <div className="assessmentForm">
-      <div className="FormTray">
-        <label>
-          Assessment Name
-          <input
-            type="text"
-            name="AssessmentName"
-            value={conformance.js2html["AssessmentName"](
-              assessment.AssessmentName
-            )}
-            onChange={handleChange}
-            readOnly={readOnly}
-          />
-        </label>
-        <label>
-          Module Name
-          <input type="text" value={initialModuleName} readOnly />
-          <input
-            type="hidden"
-            name="AssessmentModuleID"
-            value={conformance.js2html["AssessmentModuleID"](ModuleID)}
-            readOnly={readOnly}
-          />
-        </label>
-
-        <label>
-          Assessment Percentage
-          <input
-            type="number"
-            name="AssessmentPercentage"
-            value={conformance.js2html["AssessmentPercentage"](
-              assessment.AssessmentPercentage
-            )}
-            onChange={handleChange}
-            readOnly={readOnly}
-          />
-        </label>
-        <label>
-          Assessment Type
-          {!assesmentTypes ? (
-            <p>Loading, please wait...</p>
-          ) : (
-            <select
-              name="AssessmentAssessmenttypeID"
-              value={conformance.js2html["AssessmentAssessmenttypeID"](
-                assessment.AssessmentAssessmenttypeID
+      <div className="assessmentForm">
+        <div className="FormTray">
+          <label>
+            Assessment Name
+            <input
+              type="text"
+              name="AssessmentName"
+              value={conformance.js2html["AssessmentName"](
+                assessment.AssessmentName
               )}
               onChange={handleChange}
-            >
-              <option value="0">None selected</option>
+              readOnly={readOnly}
+            />
+          </label>
+          <label>
+            Module Name
+            <input type="text" value={initialModuleName} readOnly />
+            <input
+              type="hidden"
+              name="AssessmentModuleID"
+              value={conformance.js2html["AssessmentModuleID"](ModuleID)}
+              readOnly={readOnly}
+            />
+          </label>
 
-              {assesmentTypes.map((types) => (
-                <option
-                  key={types.AssessmenttypeID}
-                  value={types.AssessmenttypeID}
-                >
-                  {types.AssessmenttypeDescription}
-                </option>
-              ))}
-            </select>
+          <label>
+            Assessment Percentage
+            <input
+              type="number"
+              name="AssessmentPercentage"
+              value={conformance.js2html["AssessmentPercentage"](
+                assessment.AssessmentPercentage
+              )}
+              onChange={handleChange}
+              readOnly={readOnly}
+            />
+          </label>
+          <label>
+            Assessment Type
+            {!assesmentTypes ? (
+              <p>Loading, please wait...</p>
+            ) : (
+              <select
+                name="AssessmentAssessmenttypeID"
+                value={conformance.js2html["AssessmentAssessmenttypeID"](
+                  assessment.AssessmentAssessmenttypeID
+                )}
+                onChange={handleChange}
+              >
+                <option value="0">None selected</option>
+
+                {assesmentTypes.map((types) => (
+                  <option
+                    key={types.AssessmenttypeID}
+                    value={types.AssessmenttypeID}
+                  >
+                    {types.AssessmenttypeDescription}
+                  </option>
+                ))}
+              </select>
+            )}
+          </label>
+          <label>
+            Brief URL
+            <input
+              type="url"
+              name="AssessmentBriefURL"
+              value={conformance.js2html["AssessmentBriefURL"](
+                assessment.AssessmentBriefURL
+              )}
+              onChange={handleChange}
+              readOnly={readOnly}
+            />
+          </label>
+          <label>
+            Publish Date
+            <input
+              type="date"
+              name="AssessmentPublishdate"
+              value={conformance.js2html["AssessmentPublishdate"](
+                assessment.AssessmentPublishdate
+              )}
+              onChange={handleChange}
+              readOnly={readOnly}
+            />
+          </label>
+          <label>
+            Submission Date
+            <input
+              type="date"
+              name="AssessmentSubmissiondate"
+              value={conformance.js2html["AssessmentSubmissiondate"](
+                assessment.AssessmentSubmissiondate
+              )}
+              onChange={handleChange}
+              readOnly={readOnly}
+            />
+          </label>
+          <label>
+            Feedback Date
+            <input
+              type="date"
+              name="AssessmentFeedbackdate"
+              value={conformance.js2html["AssessmentFeedbackdate"](
+                assessment.AssessmentFeedbackdate
+              )}
+              onChange={handleChange}
+              readOnly={readOnly}
+            />
+          </label>
+        </div>
+
+        <Action.Tray>
+          {!readOnly && (
+            <Action.Submit className={"add"} showText onClick={handleConfirm} />
           )}
-        </label>
-        <label>
-          Brief URL
-          <input
-            type="url"
-            name="AssessmentBriefURL"
-            value={conformance.js2html["AssessmentBriefURL"](
-              assessment.AssessmentBriefURL
-            )}
-            onChange={handleChange}
-            readOnly={readOnly}
-          />
-        </label>
-        <label>
-          Publish Date
-          <input
-            type="date"
-            name="AssessmentPublishdate"
-            value={conformance.js2html["AssessmentPublishdate"](
-              assessment.AssessmentPublishdate
-            )}
-            onChange={handleChange}
-            readOnly={readOnly}
-          />
-        </label>
-        <label>
-          Submission Date
-          <input
-            type="date"
-            name="AssessmentSubmissiondate"
-            value={conformance.js2html["AssessmentSubmissiondate"](
-              assessment.AssessmentSubmissiondate
-            )}
-            onChange={handleChange}
-            readOnly={readOnly}
-          />
-        </label>
-        <label>
-          Feedback Date
-          <input
-            type="date"
-            name="AssessmentFeedbackdate"
-            value={conformance.js2html["AssessmentFeedbackdate"](
-              assessment.AssessmentFeedbackdate
-            )}
-            onChange={handleChange}
-            readOnly={readOnly}
-          />
-        </label>
+          <Action.Cancel className={"cancel"} showText onClick={onCancel} />
+        </Action.Tray>
       </div>
-
-      <Action.Tray>
-        {!readOnly && (
-          <Action.Submit className={"add"} showText onClick={handleConfirm} />
-        )}
-        <Action.Cancel className={"cancel"} showText onClick={onCancel} />
-      </Action.Tray>
-    </div>
     </>
   );
 }

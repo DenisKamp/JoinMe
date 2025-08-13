@@ -1,14 +1,12 @@
 div.assessmentCrudler {
-  // Appearance
-  // Layout
+
   display: flex;
   flex-direction: column;
   gap: 20px;
 
-  // Children
+  
   & > main {
-    // Appearance
-    // Layout
+    
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -19,7 +17,7 @@ div.assessmentCrudler {
     }
 
     @media (width > 750px) {
-      // Layout
+    
       flex-direction: row-reverse;
       align-items: flex-start;
       gap: 30px;

@@ -5,7 +5,7 @@ import Action from "../UI/Actions.jsx";
 import AssessmentForm from "../entity/assessment/AssessmentForm.jsx";
 import API from "../api/API.js";
 import "./Assessment.scss";
-import {Modal,useModal} from "../UI/Modal.jsx";
+import { Modal, useModal } from "../UI/Modal.jsx";
 import { NavLink, useParams } from "react-router-dom";
 import API_URL from "../api/apiURL.js";
 
@@ -28,25 +28,27 @@ function Assessment() {
     : "moduleData not found";
 
   const handleAdd = () => {
-     setInitialValues(null);
+    setInitialValues(null);
     setIsReadOnly(false);
     openForm("Add New Assessment");
   };
   const handleModify = (assessment) => {
-   setInitialValues(assessment);
+    setInitialValues(assessment);
     setIsReadOnly(false);
     openForm("Edit Assessment");
   };
   const handleShow = (assessment) => {
-     setInitialValues(assessment);
+    setInitialValues(assessment);
     setIsReadOnly(true);
     openForm("View Assessment Details");
   };
 
   const handleDelete = async (assessment) => {
-     if (window.confirm("Are you sure you want to delete this assessment?")) {
+    if (window.confirm("Are you sure you want to delete this assessment?")) {
       // Using your API service is cleaner than raw fetch
-      const result = await API.delete(`/assessments/${assessment.AssessmentID}`);
+      const result = await API.delete(
+        `/assessments/${assessment.AssessmentID}`
+      );
       if (result.isSuccess) {
         await loadAssessments(assessmentEndpoint);
       } else {
@@ -66,7 +68,11 @@ function Assessment() {
 
       {loggedInUser.UserUserTypeID === 1 && (
         <Action.Tray>
-         <Action.Add showText buttonText="Add Assessment" onClick={handleAdd} />
+          <Action.Add
+            showText
+            buttonText="Add Assessment"
+            onClick={handleAdd}
+          />
         </Action.Tray>
       )}
 
@@ -76,7 +82,6 @@ function Assessment() {
           onSuccess={handleSuccess}
           initialValues={initialValues}
           readOnly={isReadOnly}
-          // Pass module info if the form needs it
           initialModuleID={parseInt(ModuleID, 10)}
           initialModuleName={rawModule.ModuleName}
         />

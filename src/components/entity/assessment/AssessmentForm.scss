@@ -11,9 +11,8 @@ $form-gap: 12px;
 $transition-speed: 0.2s;
 
 .assessmentForm {
- max-width: 500px;
+  max-width: 500px;
   margin-left: auto;
-  
   margin-right: auto;
   justify-content: center;
   align-items: center;
@@ -78,5 +77,14 @@ $transition-speed: 0.2s;
       box-shadow: 0 0 0 3px rgba($color-primary, 0.25);
     }
   }
- 
+div.ActionTray {
+  margin-top: 18px; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
 }
+
+}
+
+
