@@ -7,11 +7,11 @@ $color-background: #ffffff;
 $color-label: #555555;
 $input-padding: 5px;
 $border-radius: 4px;
-$form-gap: 24px;
+$form-gap: 12px;
 $transition-speed: 0.2s;
 
 .assessmentForm {
- max-width:500px;
+  max-width: 500px;
   margin-left: auto;
   margin-right: auto;
   justify-content: center;
@@ -19,12 +19,20 @@ $transition-speed: 0.2s;
   padding: $form-gap;
   border: 1px solid $color-border;
   border-radius: $border-radius * 2;
-  //background-color: #f9f9f9;
   background-image: -moz-radial-gradient(#f9f9f9, #f9f7f7);
   display: flex;
   flex-direction: column;
   gap: $form-gap;
-
+ 
+  input[readOnly],
+  select[readOnly] {
+    border: none;
+   background-color: transparent;
+    padding-left: 0;
+    -webkit-appearance: none; 
+    -moz-appearance: none;
+    appearance: none;
+  }
   .FormTray {
     width: 100%;
     display: grid;
@@ -78,5 +86,14 @@ $transition-speed: 0.2s;
       box-shadow: 0 0 0 3px rgba($color-primary, 0.25);
     }
   }
- 
+div.ActionTray {
+  margin-top: 18px; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
 }
+
+}
+
+
