@@ -41,6 +41,7 @@ function HeaderNotifications() {
 
 
   return (
+    loggedInUser.UserUserTypeID === 2 && (
     <div>
       {userNotifications.length === 0 ? (
         <span className="no-notification"></span>
@@ -53,7 +54,8 @@ function HeaderNotifications() {
         </span>
       )}
     </div>
-  );
+  )
+);
 }
 export { updateNotifications };
 export default HeaderNotifications;
