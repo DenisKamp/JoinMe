@@ -1,13 +1,12 @@
 import { useState } from "react";
 import API_URL from "../api/apiURL.js";
 import API from "../api/API.js";
-import useLoad from "../api/useLoad.js";
 import { useAuth } from "../auth/useAuth.jsx";
 import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import "./HeaderNotifications.scss";
 
-let updateNotificationsFromOutside;
+let updateNotifications;
 
 function HeaderNotifications() {
   const myProposalEndpoint = "/proposals";
@@ -22,13 +21,13 @@ function HeaderNotifications() {
   const fetchProposals = async () => {
     const res = await API.get(myProposalEndpoint);
     if (res.isSuccess && loggedInUser) {
-      const filtered = res.result.filter((n) => {
+      const filtered = res.result.filter((notification) => {
         return (
-          n.ProposalConfirmationAcknowledgement === 0 &&
-          ((n.ProposerID === loggedInUser.UserID &&
-            (n.ProposalConfirmationID === 1 || n.ProposalConfirmationID === 2)) ||
-            (n.ProposeeID === loggedInUser.UserID &&
-              n.ProposalConfirmationID === null))
+          notification.ProposalConfirmationAcknowledgement === 0 &&
+          ((notification.ProposerID === loggedInUser.UserID &&
+            (notification.ProposalConfirmationID === 1 || notification.ProposalConfirmationID === 2)) ||
+            (notification.ProposeeID === loggedInUser.UserID &&
+              notification.ProposalConfirmationID === null))
         );
       });
       setUserNotifications(filtered);
@@ -37,7 +36,7 @@ function HeaderNotifications() {
 
   useEffect(() => {
     fetchProposals();
-    updateNotificationsFromOutside = setUserNotifications;
+    updateNotifications = setUserNotifications;
   }, []);
 
 
@@ -56,5 +55,5 @@ function HeaderNotifications() {
     </div>
   );
 }
-export { updateNotificationsFromOutside };
+export { updateNotifications };
 export default HeaderNotifications;

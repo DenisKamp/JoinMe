@@ -4,7 +4,7 @@ import {
 } from "../UI/Card.jsx";
 import { useState } from "react";
 import Action from "../UI/Actions.jsx";
-import { updateNotificationsFromOutside } from "../layout/HeaderNotifications.jsx";
+import { updateNotifications } from "../layout/HeaderNotifications.jsx";
 
 function ProposalList({
   proposals,
@@ -82,7 +82,7 @@ function ProposalList({
                                   invites,
                                   fetchProposals
                                 );
-                                if (updateNotificationsFromOutside) { updateNotificationsFromOutside((prev) => prev.slice(1)); }
+                                if (updateNotifications) { updateNotifications((prev) => prev.slice(1)); }
                               }}
                             />
                           )}
@@ -120,7 +120,7 @@ function ProposalList({
                                   invites,
                                   fetchProposals
                                 );
-                                if (updateNotificationsFromOutside) { updateNotificationsFromOutside((prev) => prev.slice(1)); }
+                                if (updateNotifications) { updateNotifications((prev) => prev.slice(1)); }
                               }}
                             />
                           )}
@@ -159,7 +159,7 @@ function ProposalList({
                             buttonText="Accept"
                             onClick={() => {
                               handleModifyAccept(invites, fetchProposals);
-                              if (updateNotificationsFromOutside) { updateNotificationsFromOutside((prev) => prev.slice(1)); }
+                              if (updateNotifications) { updateNotifications((prev) => prev.slice(1)); }
                             }}
                           />
                           <Action.Cancel
@@ -168,7 +168,7 @@ function ProposalList({
                             buttonText="Decline"
                             onClick={() => {
                               handleModifyDecline(invites, fetchProposals);
-                              if (updateNotificationsFromOutside) { updateNotificationsFromOutside((prev) => prev.slice(1)); }
+                              if (updateNotifications) { updateNotifications((prev) => prev.slice(1)); }
                             }}
                           />
                         </div>
