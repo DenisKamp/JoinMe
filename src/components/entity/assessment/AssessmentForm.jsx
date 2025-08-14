@@ -142,6 +142,7 @@ function AssessmentForm({
                 assessment.AssessmentPercentage
               )}
               onChange={handleChange}
+              disabled={readOnly}
               readOnly={readOnly}
             />
           </label>

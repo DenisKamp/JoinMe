@@ -72,7 +72,6 @@ function Student() {
     }
   };
   const handleModifyAccept = async (proposal, onSuccess) => {
-    if (window.confirm("Are you sure you want to accept this proposal?")) {
       const response = await fetch(
         `${API_URL}/proposals/${proposal.ProposalID}`,
         {
@@ -89,7 +88,6 @@ function Student() {
       if (response.ok) {
         onSuccess();
       }
-    }
   };
 
   const handleModifyAcknowledgement = async (proposal, onSuccess) => {
@@ -112,7 +110,6 @@ function Student() {
   };
 
   const handleModifyDecline = async (proposal, onSuccess) => {
-    if (window.confirm("Are you sure you want to decline this proposal?")) {
       const response = await fetch(
         `${API_URL}/proposals/${proposal.ProposalID}`,
         {
@@ -129,7 +126,6 @@ function Student() {
       if (response.ok) {
         onSuccess();
       }
-    }
   };
 
   // View..............................
