@@ -15,8 +15,8 @@ function ProposalList({
   fetchProposals,
   handleModifyAcknowledgement,
 }) {
-  const [invitedExpanded, setInvitedExpanded] = useState(true);
-  const [yourInvitationsExpanded, setYourInvitationsExpanded] = useState(true);
+  const [invitedExpanded, setInvitedExpanded] = useState(false);
+  const [yourInvitationsExpanded, setYourInvitationsExpanded] = useState(false);
 
   const renderProposalCards = (items) => {
     return items.map((item) => (
@@ -196,6 +196,7 @@ function ProposalList({
       declinedInvitedProposals={declinedInvitedProposals}
       acceptedReceivedProposals={acceptedReceivedProposals}
       declinedReceivedProposals={declinedReceivedProposals}
+      setYourInvitationsExpanded={setYourInvitationsExpanded}
     />
   );
 }
