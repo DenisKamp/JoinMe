@@ -58,7 +58,6 @@ function Student() {
 
   // Handlers..........................
   const handleDelete = async (proposal, onSuccess) => {
-    if (window.confirm("Are you sure you want to delete this proposal?")) {
       const response = await fetch(
         `${API_URL}/proposals/${proposal.ProposalID}`,
         {
@@ -69,7 +68,6 @@ function Student() {
       if (response.ok) {
         onSuccess();
       }
-    }
   };
   const handleModifyAccept = async (proposal, onSuccess) => {
       const response = await fetch(
