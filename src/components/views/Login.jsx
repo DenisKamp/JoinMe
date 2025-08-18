@@ -94,17 +94,17 @@ function Login() {
     <Action.Tray>
       <Action.DefaultAction
         showText
-        buttonText="Login as student1"
+        buttonText="Login as Hashim"
         onClick={handleStudent1}
       />
       <Action.DefaultAction
         showText
-        buttonText="Login as student2"
+        buttonText="Login as Ahmad"
         onClick={handleStudent2}
       />
        <Action.DefaultAction
         showText
-        buttonText="Login as student3"
+        buttonText="Login as Vijay"
         onClick={handleStudent3}
       />
       <Action.DefaultAction
