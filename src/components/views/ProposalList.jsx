@@ -57,7 +57,8 @@ function ProposalList({
       (invite) =>
         invite.ProposerID === loggedInUser.UserID &&
         invite.ProposalConfirmationID === 1 &&
-        invite.ProposalAssessmentID === Number(selectedAssessmentID)
+        invite.ProposalAssessmentID === Number(selectedAssessmentID) &&
+        invite.ProposeeID !== loggedInUser.UserID
     )
     .map((invite) => {
       const image = images.find((img) => img.UserID === invite.ProposeeID);
@@ -155,7 +156,8 @@ function ProposalList({
       (invite) =>
         invite.ProposeeID === loggedInUser.UserID &&
         invite.ProposalConfirmationID === 1 &&
-        invite.ProposalAssessmentID === Number(selectedAssessmentID)
+        invite.ProposalAssessmentID === Number(selectedAssessmentID) &&
+        invite.ProposerID !== loggedInUser.UserID
     )
     .map((invite) => {
       const image = images.find((img) => img.UserID === invite.ProposerID);

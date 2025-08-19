@@ -9,6 +9,7 @@ import API_URL from "../api/apiURL.js";
 import API from "../api/API.js";
 import { useAuth } from "../auth/useAuth.jsx";
 import useLoad from "../api/useLoad.js";
+import Action from "../UI/Actions.jsx";
 import { WorkshopDetails } from "../entity/workshop/Workshop.jsx";
 import ProposalList from "./ProposalList.jsx";
 function Student() {
@@ -25,6 +26,20 @@ function Student() {
     workshopName,
     assessment,
   } = WorkshopDetails(loggedInUser, selectedAssessmentID);
+
+const initialProposals = {
+  ProposerID: loggedInUser.userID,
+  ProposeeID: null,
+  ProposalAssessmentID: null,
+  ProposalConfirmationID: null,
+  ProposalProposerName: null,
+  ProposalProposeeName: null,
+  ProposalAssessmentName: null,
+  ProposalConfirmationName: null
+};
+
+const [selfProposal, setSelfProposal] = useState(initialProposals);
+
 
   // Initialisation....................
 
@@ -107,6 +122,22 @@ function Student() {
     }
   };
 
+  const handleSelfProposal = async () => {
+    const payload = {
+      ...selfProposal,
+      ProposerID: loggedInUser.UserID,
+      ProposeeID: loggedInUser.UserID,
+      ProposalAssessmentID : selectedAssessmentID,
+      ProposalConfirmationID: 1,
+      ProposalConfirmationAcknowledgement: 1,
+
+    };
+  
+      const result2 = await API.post(myProposalEndpoint, payload);
+  
+    if (!result2.isSuccess) alert(result2.message);
+    };
+
   const handleModifyDecline = async (proposal, onSuccess) => {
       const response = await fetch(
         `${API_URL}/proposals/${proposal.ProposalID}`,
@@ -157,7 +188,13 @@ function Student() {
           </h1>
 
           <h2 className="workshop-title">Your Workshop: {workshopName}</h2>
-
+          <Action.DefaultAction
+            className="selfProposalButton"
+            showText
+            buttonText="Put me in a random group"
+            onClick={handleSelfProposal}
+            >
+          </Action.DefaultAction>
           <ProposalList
             proposals={proposals}
             images={images}
