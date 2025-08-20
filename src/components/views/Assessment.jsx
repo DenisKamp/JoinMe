@@ -8,6 +8,7 @@ import "./Assessment.scss";
 import { Modal, useModal } from "../UI/Modal.jsx";
 import { NavLink, useParams } from "react-router-dom";
 import API_URL from "../api/apiURL.js";
+import Grouping from "./Grouping.jsx";
 
 function Assessment() {
   const { loggedInUser } = useAuth();
@@ -104,6 +105,12 @@ function Assessment() {
             <Action.Tray>
               {loggedInUser.UserUserTypeID === 1 && (
                 <>
+                  <NavLink
+                    to={`/assessment/${assessment.AssessmentID}/grouping`}
+                    className="NavButton"
+                  >
+                    Form Groups
+                  </NavLink>
                   <Action.Modify
                     showText
                     buttonText="Modify"

@@ -5,6 +5,7 @@ import Module from "./components/views/Module.jsx";
 import Student from "./components/views/Student.jsx";
 import Layout from "./components/layout/Layout.jsx";
 import Assessment from "./components/views/Assessment.jsx";
+import  Grouping from "./components/views/Grouping.jsx";
 import PageNotFound from "./components/views/404.jsx";
 import Login from "./components/views/Login.jsx";
 
@@ -22,6 +23,7 @@ function App() {
             <Route path="/assessment/:ModuleID" element={<Assessment />} />
             <Route path="/proposal/:selectedAssessmentID" element={<Student />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/assessment/:AssessmentID/grouping"  element = {<Grouping/>}/>
             <Route path="/*" element={<PageNotFound />} />
           </Routes>
         </Layout>
