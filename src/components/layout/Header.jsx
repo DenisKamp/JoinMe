@@ -1,6 +1,6 @@
 import "./Header.scss";
 import { useAuth } from "../auth/useAuth.jsx";
-import "../Views/Student.scss";
+import "../Views/Proposal.scss";
 import HeaderNotifications from "./HeaderNotifications.jsx";
 
 function Header() {
