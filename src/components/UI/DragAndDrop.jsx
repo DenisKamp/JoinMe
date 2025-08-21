@@ -1,7 +1,7 @@
 export function Draggable({ id, sourceContainerId, className, children }) {
   const handleDragStart = (event) => {
     
-    event.dataTransfer.setData("studentId", id);
+    event.dataTransfer.setData("text", id);
     event.dataTransfer.setData("sourceContainerId", sourceContainerId);
     event.dataTransfer.effectAllowed = "move";
   };
@@ -26,11 +26,11 @@ export function Droppable({ id, onDrop, className, children }) {
   const handleDrop = (event) => {
     event.preventDefault();
     
-    const studentId = event.dataTransfer.getData("studentId");
+    const text = event.dataTransfer.getData("text");
     const sourceContainerId = event.dataTransfer.getData("sourceContainerId");
     
 
-    onDrop(studentId, sourceContainerId, id);
+    onDrop(text, sourceContainerId, id);
   };
 
   return (
