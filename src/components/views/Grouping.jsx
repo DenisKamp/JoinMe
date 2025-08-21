@@ -134,6 +134,16 @@ function Grouping() {
     );
     if (!studentToMove) return;
 
+    // Prevent adding more than 5 students to a group
+    if (
+      destinationContainerId !== "available" &&
+      groups[destinationContainerId] &&
+      groups[destinationContainerId].length >= 5
+    ) {
+      // Optionally show a message to the user here
+      return;
+    }
+
     // Moving from Available Students to a Group
     if (sourceContainerId === "available") {
       setAvailableStudents((prev) =>
