@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SearchBar } from "../UI/SearchBar.jsx";
 import { SearchResultsList } from "../UI/SearchResultsList.jsx";
 import "../UI/SearchResult.scss";
 import "./Proposal.scss";
 import { useParams } from "react-router-dom";
-import { useEffect } from "react";
 import API_URL from "../api/apiURL.js";
 import API from "../api/API.js";
 import { useAuth } from "../auth/useAuth.jsx";
@@ -12,6 +11,7 @@ import useLoad from "../api/useLoad.js";
 import Action from "../UI/Actions.jsx";
 import { WorkshopDetails } from "../entity/workshop/Workshop.jsx";
 import ProposalList from "./ProposalList.jsx";
+
 function Proposal() {
   const [results, setResults] = useState(null);
   const [proposals, setProposals] = useState([]);
@@ -35,11 +35,13 @@ function Proposal() {
     ProposalAssessmentName: null,
     ProposalConfirmationName: null,
   };
-  
+  const [hasSubmittedSelfProposal, setHasSubmittedSelfProposal] =
+    useState(false);
+
   const today = new Date();
   const submissionDate = assessment?.AssessmentSubmissiondate
-  ? new Date(assessment.AssessmentSubmissiondate)
-  : null;
+    ? new Date(assessment.AssessmentSubmissiondate)
+    : null;
   const [selfProposal, setSelfProposal] = useState(initialProposals);
 
   // Initialisation....................
@@ -71,6 +73,21 @@ function Proposal() {
     fetchProposals();
     fetchStudentImages();
   }, []);
+  useEffect(() => {
+    if (proposals && proposals.length > 0 && loggedInUser) {
+      // Look for existing self-proposal
+      const existingSelfProposal = proposals.find(
+        (p) =>
+          p.ProposerID === loggedInUser.UserID &&
+          p.ProposeeID === loggedInUser.UserID &&
+          p.ProposalAssessmentID === Number(selectedAssessmentID)
+      );
+
+      if (existingSelfProposal) {
+        setHasSubmittedSelfProposal(true);
+      }
+    }
+  }, [proposals, loggedInUser, selectedAssessmentID]);
 
   // Handlers..........................
   const handleDelete = async (proposal, onSuccess) => {
@@ -133,9 +150,14 @@ function Proposal() {
       ProposalConfirmationAcknowledgement: 1,
     };
 
-    const result2 = await API.post(myProposalEndpoint, payload);
+    const result = await API.post(myProposalEndpoint, payload);
 
-    if (!result2.isSuccess) alert(result2.message);
+    if (result.isSuccess) {
+      setHasSubmittedSelfProposal(true); // Update state on success
+      fetchProposals(); // Refresh the proposals list
+    } else {
+      alert(result.message);
+    }
   };
 
   const handleModifyDecline = async (proposal, onSuccess) => {
@@ -159,9 +181,10 @@ function Proposal() {
 
   // View..............................
   if (submissionDate && today > submissionDate) {
-          return <h1>Submission date has passed. You can no longer submit proposals.</h1>;
-
-        }
+    return (
+      <h1>Submission date has passed. You can no longer submit proposals.</h1>
+    );
+  }
   return (
     <>
       {!proposals ? (
@@ -192,11 +215,36 @@ function Proposal() {
           </h1>
           <h2 className="workshop-title">Your Workshop: {workshopName}</h2>
           <Action.DefaultAction
-            className="selfProposalButton"
+            className={`selfProposalButton ${
+              hasSubmittedSelfProposal ? "disabled-button" : ""
+            }`}
             showText
-            buttonText="Put me in a random group"
-            onClick={handleSelfProposal}
-          ></Action.DefaultAction>
+            buttonText={
+              hasSubmittedSelfProposal
+                ? "✓ Added to Random Group"
+                : "Put me in a random group"
+            }
+            onClick={() => {
+              if (hasSubmittedSelfProposal) {
+                alert("You've already been added to a random group.");
+              } else {
+                handleSelfProposal();
+              }
+            }}
+            style={
+              hasSubmittedSelfProposal
+                ? {
+                    opacity: 0.5,
+                    cursor: "not-allowed",
+                    backgroundColor: "#e0e0e0",
+                    color: "#707070",
+                    border: "1px dashed #aaa",
+                    boxShadow: "none",
+                    position: "relative",
+                  }
+                : {}
+            }
+          />
           <ProposalList
             proposals={proposals}
             images={images}
