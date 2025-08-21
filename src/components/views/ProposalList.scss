@@ -1,7 +1,11 @@
 .proposal-accordion {
   width: 100%;
-  max-width: 800px;
+  max-width: 1200px;
   margin: 0 auto;
+  display: flex; 
+  flex-direction: row;
+  gap: 20px;
+  align-items: flex-start; 
 }
 
 .accordion-section {
@@ -9,6 +13,9 @@
   border: 1px solid #ccc;
   border-radius: 4px;
   overflow: hidden;
+  flex: 1; 
+  min-width: 0; 
+  align-self: flex-start; 
 }
 
 .accordion-main-header {
@@ -71,4 +78,18 @@
   font-style: italic;
   color: #777;
   padding: 10px 0;
+}
+@media (max-width: 768px) {
+  .proposal-accordion {
+    flex-direction: column;
+    gap: 15px;
+    padding: 0 10px; 
+    min-width: unset; 
+  }
+  
+  .accordion-section {
+    max-width: 100%;
+    margin-bottom: 12px; 
+    align-self: stretch; 
+  }
 }
