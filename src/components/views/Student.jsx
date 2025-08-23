@@ -14,7 +14,7 @@ import { WorkshopDetails } from "../entity/workshop/Workshop.jsx";
 import ProposalList from "./ProposalList.jsx";
 function Student() {
   const [results, setResults] = useState(null);
-  const [proposals, setProposals] = useState([]);
+  const [proposals, setProposals] = useState(null);
   const [loadingProposals, setLoadingProposals] = useState("Loading...");
   const [images, setImages] = useState([]);
 
@@ -27,19 +27,18 @@ function Student() {
     assessment,
   } = WorkshopDetails(loggedInUser, selectedAssessmentID);
 
-const initialProposals = {
-  ProposerID: loggedInUser.userID,
-  ProposeeID: null,
-  ProposalAssessmentID: null,
-  ProposalConfirmationID: null,
-  ProposalProposerName: null,
-  ProposalProposeeName: null,
-  ProposalAssessmentName: null,
-  ProposalConfirmationName: null
-};
+  const initialProposals = {
+    ProposerID: loggedInUser.userID,
+    ProposeeID: null,
+    ProposalAssessmentID: null,
+    ProposalConfirmationID: null,
+    ProposalProposerName: null,
+    ProposalProposeeName: null,
+    ProposalAssessmentName: null,
+    ProposalConfirmationName: null,
+  };
 
-const [selfProposal, setSelfProposal] = useState(initialProposals);
-
+  const [selfProposal, setSelfProposal] = useState(initialProposals);
 
   // Initialisation....................
 
@@ -73,34 +72,34 @@ const [selfProposal, setSelfProposal] = useState(initialProposals);
 
   // Handlers..........................
   const handleDelete = async (proposal, onSuccess) => {
-      const response = await fetch(
-        `${API_URL}/proposals/${proposal.ProposalID}`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      if (response.ok) {
-        onSuccess();
+    const response = await fetch(
+      `${API_URL}/proposals/${proposal.ProposalID}`,
+      {
+        method: "DELETE",
       }
+    );
+
+    if (response.ok) {
+      onSuccess();
+    }
   };
   const handleModifyAccept = async (proposal, onSuccess) => {
-      const response = await fetch(
-        `${API_URL}/proposals/${proposal.ProposalID}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ProposalConfirmationID: 1,
-          }),
-        }
-      );
-
-      if (response.ok) {
-        onSuccess();
+    const response = await fetch(
+      `${API_URL}/proposals/${proposal.ProposalID}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ProposalConfirmationID: 1,
+        }),
       }
+    );
+
+    if (response.ok) {
+      onSuccess();
+    }
   };
 
   const handleModifyAcknowledgement = async (proposal, onSuccess) => {
@@ -127,34 +126,33 @@ const [selfProposal, setSelfProposal] = useState(initialProposals);
       ...selfProposal,
       ProposerID: loggedInUser.UserID,
       ProposeeID: loggedInUser.UserID,
-      ProposalAssessmentID : selectedAssessmentID,
+      ProposalAssessmentID: selectedAssessmentID,
       ProposalConfirmationID: 1,
       ProposalConfirmationAcknowledgement: 1,
+    };
 
-    };
-  
-      const result2 = await API.post(myProposalEndpoint, payload);
-  
+    const result2 = await API.post(myProposalEndpoint, payload);
+
     if (!result2.isSuccess) alert(result2.message);
-    };
+  };
 
   const handleModifyDecline = async (proposal, onSuccess) => {
-      const response = await fetch(
-        `${API_URL}/proposals/${proposal.ProposalID}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ProposalConfirmationID: 2,
-          }),
-        }
-      );
-
-      if (response.ok) {
-        onSuccess();
+    const response = await fetch(
+      `${API_URL}/proposals/${proposal.ProposalID}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ProposalConfirmationID: 2,
+        }),
       }
+    );
+
+    if (response.ok) {
+      onSuccess();
+    }
   };
 
   // View..............................
@@ -193,8 +191,7 @@ const [selfProposal, setSelfProposal] = useState(initialProposals);
             showText
             buttonText="Put me in a random group"
             onClick={handleSelfProposal}
-            >
-          </Action.DefaultAction>
+          ></Action.DefaultAction>
           <ProposalList
             proposals={proposals}
             images={images}

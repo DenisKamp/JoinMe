@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import API from "../api/API";
+import ProposalArray from "../entity/groupings/proposalsArray.jsx";
 import { Draggable, Droppable } from "../UI/DragAndDrop.jsx";
 import Action from "../UI/Actions";
 import "./Grouping.scss";
@@ -16,7 +17,7 @@ function Grouping() {
 
   // UI state
   const [selectedWorkshopId, setSelectedWorkshopId] = useState("");
-  const [availableStudents, setAvailableStudents] = useState([]); // Left side
+  const [availableStudents, setAvailableStudents] = useState([]);
   const [groups, setGroups] = useState({}); // Right side
   const [isLoading, setIsLoading] = useState(true);
   const [assessmentName, setAssessmentName] = useState("");
@@ -33,7 +34,7 @@ function Grouping() {
       const moduleID = currentAssessment.AssessmentModuleID;
 
       const [proposalsRes, usersRes, membersRes] = await Promise.all([
-        API.get(`/proposals/assessment/${AssessmentID}`),
+        API.get(`/assessments/${AssessmentID}`),
         API.get(`/users`),
         API.get(`/modulemembers/module/${moduleID}`),
       ]);
@@ -73,14 +74,17 @@ function Grouping() {
     const workshopStudentIDs = moduleMembers
       .filter((m) => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
       .map((m) => m.ModulememberUserID);
-    const workshopProposals = allProposals.filter(
+    const acceptedProposals = allProposals.filter(
       (p) =>
         workshopStudentIDs.includes(p.ProposerID) &&
-        workshopStudentIDs.includes(p.ProposeeID)
+        workshopStudentIDs.includes(p.ProposeeID) &&
+        p.ProposalConfirmationID === 1
     );
+
+    /*
     const acceptedProposals = workshopProposals.filter(
       (p) => p.ProposalConfirmationID === 1
-    );
+    );*/
 
     const initialGroups = {};
     let groupCounter = 1;
@@ -134,13 +138,11 @@ function Grouping() {
     );
     if (!studentToMove) return;
 
-    // Prevent adding more than 5 students to a group
     if (
       destinationContainerId !== "available" &&
       groups[destinationContainerId] &&
       groups[destinationContainerId].length >= 5
     ) {
-      // Optionally show a message to the user here
       return;
     }
 
@@ -255,6 +257,15 @@ function Grouping() {
                   </div>
                 )}
               </div>
+            </Droppable>
+          </div>
+          <div className="students-pane">
+            <Droppable
+              id="available"
+              onDrop={handleDrop}
+              className="group-container full-height"
+            >
+              <ProposalArray />
             </Droppable>
           </div>
 
