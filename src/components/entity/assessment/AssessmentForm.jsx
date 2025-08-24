@@ -11,6 +11,7 @@ const initialAssessment = {
   AssessmentName: null,
   AssessmentModuleID: null,
   AssessmentPercentage: 0,
+  AssessmentProposaldeadline: null,
   AssessmentPublishdate: null,
   AssessmentSubmissiondate: null,
   AssessmentFeedbackdate: null,
@@ -30,6 +31,8 @@ function AssessmentForm({
       AssessmentName: (value) => (value === "" ? null : value),
       AssessmentModuleID: (value) => parseInt(value),
       AssessmentPercentage: (value) => parseInt(value),
+      AssessmentProposaldeadline: (value) =>
+        value === 0 ? null : new Date(value).toISOString(),
       AssessmentPublishdate: (value) =>
         value === 0 ? null : new Date(value).toISOString(),
       AssessmentSubmissiondate: (value) =>
@@ -43,6 +46,7 @@ function AssessmentForm({
       AssessmentName: (value) => (value === null ? "" : value),
       AssessmentModuleID: (value) => value,
       AssessmentPercentage: (value) => value || 0,
+      AssessmentProposaldeadline: (value) => (value ? value.split("T")[0] : ""),
       AssessmentPublishdate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentSubmissiondate: (value) => (value ? value.split("T")[0] : ""),
       AssessmentFeedbackdate: (value) => (value ? value.split("T")[0] : ""),
@@ -180,6 +184,18 @@ function AssessmentForm({
               name="AssessmentBriefURL"
               value={conformance.js2html["AssessmentBriefURL"](
                 assessment.AssessmentBriefURL
+              )}
+              onChange={handleChange}
+              readOnly={readOnly}
+            />
+          </label>
+          <label>
+            Proposal Deadline
+            <input
+              type="date"
+              name="AssessmentProposaldeadline"
+              value={conformance.js2html["AssessmentProposaldeadline"](
+                assessment.AssessmentProposaldeadline
               )}
               onChange={handleChange}
               readOnly={readOnly}
