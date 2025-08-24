@@ -1,40 +1,9 @@
-import { useState, useEffect } from "react";
-import API from "../../api/API.js";
-import { Draggable, Droppable } from "../../UI/DragAndDrop.jsx";
+import { Droppable, Draggable } from "../../UI/DragAndDrop.jsx";
 import "../../views/Grouping.scss";
 
-function ProposalArray({ selectedWorkshopId, allUsers, moduleMembers, handleDrop }) {
-  const [groupProposals, setGroupProposals] = useState([]);
+function ProposalArray({ allUsers, proposalGroups, handleDrop }) {
 
-  const fetchProposals = async () => {
-    const res = await API.get("/proposals");
-    if (res.isSuccess) {
-      const filteredProposals = res.result.filter(p => p.ProposalConfirmationID === 1);
-
-      const workshopStudentIDs = moduleMembers
-        .filter(m => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
-        .map(m => m.ModulememberUserID);
-
-      const workshopProposals = filteredProposals.filter(
-        p => workshopStudentIDs.includes(p.ProposerID) && workshopStudentIDs.includes(p.ProposeeID)
-      );
-
-      const grouped = {};
-      workshopProposals.forEach(proposal => {
-        if (!grouped[proposal.ProposerID]) grouped[proposal.ProposerID] = [proposal.ProposerID];
-        grouped[proposal.ProposerID].push(proposal.ProposeeID);
-      });
-
-      setGroupProposals(Object.values(grouped));
-    }
-  };
-
-  useEffect(() => {
-    if (selectedWorkshopId) fetchProposals();
-    else setGroupProposals([]);
-  }, [selectedWorkshopId]);
-
-  const proposalGroupsWithStudents = groupProposals.map(group =>
+  const proposalGroupsWithStudents = proposalGroups.map(group =>
     group.map(studentId => allUsers.find(s => s.UserID === studentId)).filter(Boolean)
   );
 

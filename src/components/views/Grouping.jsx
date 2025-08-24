@@ -17,6 +17,7 @@ function Grouping() {
   const [selectedWorkshopId, setSelectedWorkshopId] = useState("");
   const [availableStudents, setAvailableStudents] = useState([]);
   const [groups, setGroups] = useState({});
+  const [proposalGroups, setProposalGroups] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [assessmentName, setAssessmentName] = useState("");
 
@@ -70,6 +71,7 @@ function Grouping() {
     if (!selectedWorkshopId || !moduleMembers.length) {
       setAvailableStudents([]);
       setGroups({});
+      setProposalGroups([]);
       return;
     }
 
@@ -87,6 +89,15 @@ function Grouping() {
       acceptedProposals.flatMap(p => [p.ProposerID, p.ProposeeID])
     );
 
+    // Generate proposal groups
+    const groupedProposals = {};
+    acceptedProposals.forEach(p => {
+      if (!groupedProposals[p.ProposerID]) groupedProposals[p.ProposerID] = [p.ProposerID];
+      groupedProposals[p.ProposerID].push(p.ProposeeID);
+    });
+    setProposalGroups(Object.values(groupedProposals));
+
+    // Generate initial groups
     const initialGroups = {};
     let groupCounter = 1;
     acceptedProposals.forEach(proposal => {
@@ -133,6 +144,14 @@ function Grouping() {
       studentsToMove = dataStudents
         .map(sId => allUsers.find(s => s.UserID.toString() === sId))
         .filter(Boolean);
+
+      // Remove the proposal group from ProposalArray
+      setProposalGroups(prev =>
+        prev.filter(group => {
+          const groupIds = group.map(s => s.toString());
+          return JSON.stringify(groupIds) !== JSON.stringify(dataStudents);
+        })
+      );
     } else if (groups[sourceContainerId]) {
       if (dataStudents.length) {
         studentsToMove = groups[sourceContainerId].filter(s =>
@@ -224,7 +243,8 @@ function Grouping() {
             <ProposalArray
               selectedWorkshopId={selectedWorkshopId}
               allUsers={allUsers}
-              moduleMembers={moduleMembers}
+              proposalGroups={proposalGroups}
+              setProposalGroups={setProposalGroups}
               handleDrop={handleDrop}
             />
           </div>
