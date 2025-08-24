@@ -34,7 +34,7 @@ function Grouping() {
       const moduleID = currentAssessment.AssessmentModuleID;
 
       const [proposalsRes, usersRes, membersRes] = await Promise.all([
-        API.get(`/assessments/${AssessmentID}`),
+        API.get(`/proposals`), 
         API.get(`/users`),
         API.get(`/modulemembers/module/${moduleID}`),
       ]);
@@ -74,6 +74,8 @@ function Grouping() {
     const workshopStudentIDs = moduleMembers
       .filter((m) => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
       .map((m) => m.ModulememberUserID);
+
+    // ✅ Only accepted proposals
     const acceptedProposals = allProposals.filter(
       (p) =>
         workshopStudentIDs.includes(p.ProposerID) &&
@@ -81,11 +83,12 @@ function Grouping() {
         p.ProposalConfirmationID === 1
     );
 
-    /*
-    const acceptedProposals = workshopProposals.filter(
-      (p) => p.ProposalConfirmationID === 1
-    );*/
+    // 🔑 Collect all student IDs that are in accepted proposals
+    const acceptedStudentIDs = new Set(
+      acceptedProposals.flatMap((p) => [p.ProposerID, p.ProposeeID])
+    );
 
+    // Build initial groups from accepted proposals
     const initialGroups = {};
     let groupCounter = 1;
     acceptedProposals.forEach((proposal) => {
@@ -98,34 +101,26 @@ function Grouping() {
           (s) => s.UserID === proposer.UserID || s.UserID === proposee.UserID
         )
       );
+
       if (existingGroupKey) {
-        if (
-          !initialGroups[existingGroupKey].some(
-            (s) => s.UserID === proposer.UserID
-          )
-        )
+        if (!initialGroups[existingGroupKey].some((s) => s.UserID === proposer.UserID)) {
           initialGroups[existingGroupKey].push(proposer);
-        if (
-          !initialGroups[existingGroupKey].some(
-            (s) => s.UserID === proposee.UserID
-          )
-        )
+        }
+        if (!initialGroups[existingGroupKey].some((s) => s.UserID === proposee.UserID)) {
           initialGroups[existingGroupKey].push(proposee);
+        }
       } else {
         initialGroups[`group${groupCounter++}`] = [proposer, proposee];
       }
     });
     setGroups(initialGroups);
 
-    const groupedStudentIDs = Object.values(initialGroups)
-      .flat()
-      .map((s) => s.UserID);
-    const unassignedWorkshopStudentIDs = workshopStudentIDs.filter(
-      (id) => !groupedStudentIDs.includes(id)
-    );
-    const unassignedStudents = unassignedWorkshopStudentIDs
+    // ✅ Available = all workshop members - those in accepted proposals
+    const unassignedStudents = workshopStudentIDs
+      .filter((id) => !acceptedStudentIDs.has(id))
       .map((id) => allUsers.find((user) => user.UserID === id))
       .filter(Boolean);
+
     setAvailableStudents(unassignedStudents);
   }, [selectedWorkshopId, allProposals, allUsers, moduleMembers]);
 
@@ -259,14 +254,14 @@ function Grouping() {
               </div>
             </Droppable>
           </div>
+
+          {/* Middle: Proposal Groups */}
           <div className="students-pane">
-            <Droppable
-              id="available"
-              onDrop={handleDrop}
-              className="group-container full-height"
-            >
-              <ProposalArray />
-            </Droppable>
+            <ProposalArray
+              selectedWorkshopId={selectedWorkshopId}
+              allUsers={allUsers}
+              moduleMembers={moduleMembers}
+            />
           </div>
 
           {/* Right Side: Groups */}
