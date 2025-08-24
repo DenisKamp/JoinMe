@@ -3,35 +3,25 @@ import API from "../../api/API.js";
 import { Draggable, Droppable } from "../../UI/DragAndDrop.jsx";
 import "../../views/Grouping.scss";
 
-function ProposalArray({ selectedWorkshopId, allUsers, moduleMembers }) {
-  const myProposalEndpoint = "/proposals";
+function ProposalArray({ selectedWorkshopId, allUsers, moduleMembers, handleDrop }) {
   const [groupProposals, setGroupProposals] = useState([]);
 
   const fetchProposals = async () => {
-    const res = await API.get(myProposalEndpoint);
+    const res = await API.get("/proposals");
     if (res.isSuccess) {
-      // Only keep proposals with confirmation
-      const filteredProposals = res.result.filter(
-        (proposalGroup) => proposalGroup.ProposalConfirmationID === 1
-      );
+      const filteredProposals = res.result.filter(p => p.ProposalConfirmationID === 1);
 
-      // Filter to this workshop's members
       const workshopStudentIDs = moduleMembers
-        .filter((m) => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
-        .map((m) => m.ModulememberUserID);
+        .filter(m => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
+        .map(m => m.ModulememberUserID);
 
       const workshopProposals = filteredProposals.filter(
-        (p) =>
-          workshopStudentIDs.includes(p.ProposerID) &&
-          workshopStudentIDs.includes(p.ProposeeID)
+        p => workshopStudentIDs.includes(p.ProposerID) && workshopStudentIDs.includes(p.ProposeeID)
       );
 
-      // Group by proposer
       const grouped = {};
-      workshopProposals.forEach((proposal) => {
-        if (!grouped[proposal.ProposerID]) {
-          grouped[proposal.ProposerID] = [proposal.ProposerID];
-        }
+      workshopProposals.forEach(proposal => {
+        if (!grouped[proposal.ProposerID]) grouped[proposal.ProposerID] = [proposal.ProposerID];
         grouped[proposal.ProposerID].push(proposal.ProposeeID);
       });
 
@@ -40,18 +30,12 @@ function ProposalArray({ selectedWorkshopId, allUsers, moduleMembers }) {
   };
 
   useEffect(() => {
-    if (selectedWorkshopId) {
-      fetchProposals();
-    } else {
-      setGroupProposals([]);
-    }
+    if (selectedWorkshopId) fetchProposals();
+    else setGroupProposals([]);
   }, [selectedWorkshopId]);
 
-  // Convert to full student objects
-  const proposalGroupsWithStudents = groupProposals.map((group) =>
-    group
-      .map((studentId) => allUsers.find((s) => s.UserID === studentId))
-      .filter(Boolean)
+  const proposalGroupsWithStudents = groupProposals.map(group =>
+    group.map(studentId => allUsers.find(s => s.UserID === studentId)).filter(Boolean)
   );
 
   return (
@@ -60,34 +44,27 @@ function ProposalArray({ selectedWorkshopId, allUsers, moduleMembers }) {
       <div className="proposal-groups-container">
         {proposalGroupsWithStudents.map((group, index) => {
           const groupId = `proposalGroup${index}`;
+          const studentIds = group.map(s => s.UserID.toString());
+
           return (
             <Draggable
               key={groupId}
               id={groupId}
               sourceContainerId="proposalGroups"
+              dataStudents={studentIds}
               className="proposal-group-draggable"
             >
               <Droppable
                 id={groupId}
-                onDrop={(studentId, source, destination) => {
-                  console.log(
-                    `Dropped student ${studentId} from ${source} to ${destination}`
-                  );
-                }}
+                onDrop={(id, source, destination, dataStudents) => handleDrop(id, source, destination, dataStudents)}
                 className="proposal-group-box"
               >
                 <h4>Group {index + 1}</h4>
                 <div className="group-droppable-area">
-                  {group.map((student) => (
+                  {group.map(student => (
                     <div key={student.UserID} className="student-card">
-                      <img
-                        src={student.UserImageURL}
-                        alt={student.UserFirstName}
-                        className="student-avatar"
-                      />
-                      <p>
-                        {student.UserFirstname} {student.UserLastname}
-                      </p>
+                      <img src={student.UserImageURL} alt={student.UserFirstname} className="student-avatar" />
+                      <p>{student.UserFirstname} {student.UserLastname}</p>
                     </div>
                   ))}
                 </div>
