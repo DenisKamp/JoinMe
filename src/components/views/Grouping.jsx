@@ -68,66 +68,51 @@ function Grouping() {
   }, [AssessmentID]);
 
   useEffect(() => {
-    if (!selectedWorkshopId || !moduleMembers.length) {
-      setAvailableStudents([]);
-      setGroups({});
-      setProposalGroups([]);
-      return;
+  if (!selectedWorkshopId || !moduleMembers.length) {
+    setAvailableStudents([]);
+    setGroups({});
+    setProposalGroups([]);
+    return;
+  }
+
+  const workshopStudentIDs = moduleMembers
+    .filter(m => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
+    .map(m => m.ModulememberUserID);
+
+  const acceptedProposals = allProposals.filter(
+  p =>
+    p.ProposalAssessmentID.toString() === AssessmentID &&   
+    workshopStudentIDs.includes(p.ProposerID) &&
+    workshopStudentIDs.includes(p.ProposeeID) &&
+    p.ProposalConfirmationID === 1
+);
+
+  const acceptedStudentIDs = new Set(
+    acceptedProposals.flatMap(p => [p.ProposerID, p.ProposeeID])
+  );
+
+  // Generate proposal groups (middle column)
+  const groupedProposals = {};
+  acceptedProposals.forEach(p => {
+    if (!groupedProposals[p.ProposerID]) {
+      groupedProposals[p.ProposerID] = [p.ProposerID];
     }
+    groupedProposals[p.ProposerID].push(p.ProposeeID);
+  });
+  setProposalGroups(Object.values(groupedProposals));
 
-    const workshopStudentIDs = moduleMembers
-      .filter(m => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
-      .map(m => m.ModulememberUserID);
+  // ✅ Do not auto-create groups on the right
+  // Leave them empty unless the user adds them manually
+  setGroups({});
 
-    const acceptedProposals = allProposals.filter(
-      p => workshopStudentIDs.includes(p.ProposerID) &&
-           workshopStudentIDs.includes(p.ProposeeID) &&
-           p.ProposalConfirmationID === 1
-    );
+  // Figure out which students are unassigned
+  const unassignedStudents = workshopStudentIDs
+    .filter(id => !acceptedStudentIDs.has(id))
+    .map(id => allUsers.find(user => user.UserID === id))
+    .filter(Boolean);
 
-    const acceptedStudentIDs = new Set(
-      acceptedProposals.flatMap(p => [p.ProposerID, p.ProposeeID])
-    );
-
-    // Generate proposal groups
-    const groupedProposals = {};
-    acceptedProposals.forEach(p => {
-      if (!groupedProposals[p.ProposerID]) groupedProposals[p.ProposerID] = [p.ProposerID];
-      groupedProposals[p.ProposerID].push(p.ProposeeID);
-    });
-    setProposalGroups(Object.values(groupedProposals));
-
-    // Generate initial groups
-    const initialGroups = {};
-    let groupCounter = 1;
-    acceptedProposals.forEach(proposal => {
-      const proposer = allUsers.find(u => u.UserID === proposal.ProposerID);
-      const proposee = allUsers.find(u => u.UserID === proposal.ProposeeID);
-      if (!proposer || !proposee) return;
-
-      let existingGroupKey = Object.keys(initialGroups).find(key =>
-        initialGroups[key].some(s => s.UserID === proposer.UserID || s.UserID === proposee.UserID)
-      );
-
-      if (existingGroupKey) {
-        if (!initialGroups[existingGroupKey].some(s => s.UserID === proposer.UserID))
-          initialGroups[existingGroupKey].push(proposer);
-        if (!initialGroups[existingGroupKey].some(s => s.UserID === proposee.UserID))
-          initialGroups[existingGroupKey].push(proposee);
-      } else {
-        initialGroups[`group${groupCounter++}`] = [proposer, proposee];
-      }
-    });
-
-    setGroups(initialGroups);
-
-    const unassignedStudents = workshopStudentIDs
-      .filter(id => !acceptedStudentIDs.has(id))
-      .map(id => allUsers.find(user => user.UserID === id))
-      .filter(Boolean);
-
-    setAvailableStudents(unassignedStudents);
-  }, [selectedWorkshopId, allProposals, allUsers, moduleMembers]);
+  setAvailableStudents(unassignedStudents);
+}, [selectedWorkshopId, allProposals, allUsers, moduleMembers]);
 
   const handleDrop = (id, sourceContainerId, destinationContainerId, dataStudents = []) => {
     if (sourceContainerId === destinationContainerId) return;
