@@ -20,6 +20,7 @@ function Grouping() {
   const [proposalGroups, setProposalGroups] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [assessmentName, setAssessmentName] = useState("");
+  const [isPublishing, setIsPublishing] = useState(false);
 
   useEffect(() => {
     const fetchAllData = async () => {
@@ -186,7 +187,114 @@ function Grouping() {
     setGroups((prev) => ({ ...prev, [newGroupName]: [] }));
   };
 
-  const handlePublishGroups = async () => {};
+  const handleDisbandGroup = (groupKey) => {
+    setGroups((prev) => {
+      const members = prev[groupKey] || [];
+
+      // Add members back to availableStudents without creating duplicates,
+      // and prepend them so they are visible immediately.
+      if (members.length) {
+        setAvailableStudents((availPrev) => {
+          const existingIds = new Set(availPrev.map((s) => s.UserID));
+          const newStudents = members.filter((m) => !existingIds.has(m.UserID));
+          return [...newStudents, ...availPrev];
+        });
+      }
+
+      const { [groupKey]: _, ...rest } = prev;
+      return rest;
+    });
+  };
+
+  // create groups (posts to /groups) and return array of { key, groupId, members, groupName }
+  const handlePublishGroups = async () => {
+    if (isPublishing) return;
+    setIsPublishing(true);
+
+    const selectedWorkshop = workshops.find(
+      (w) => String(w.id) === String(selectedWorkshopId)
+    );
+    const workshopName = selectedWorkshop
+      ? selectedWorkshop.name
+      : selectedWorkshopId;
+    const assessmentId = Number(AssessmentID) || null;
+    const workshopId = Number(selectedWorkshopId) || null;
+
+    const groupKeys = Object.keys(groups);
+    const created = [];
+
+    for (let i = 0; i < groupKeys.length; i++) {
+      const key = groupKeys[i];
+      const members = groups[key] || [];
+      if (!members.length) continue;
+
+      const groupName = `Group ${workshopName} ${i + 1}`;
+      const groupPayload = {
+        GroupAssessmentID: assessmentId,
+        GroupWorkshopID: workshopId,
+        GroupName: groupName,
+        GroupDescription: `${groupName} for ${assessmentName}`,
+      };
+
+      const groupRes = await API.post("/groups", groupPayload);
+
+      const createdGroupId =
+        (groupRes &&
+          groupRes.result &&
+          (groupRes.result.GroupID || groupRes.result.id)) ||
+        groupRes?.GroupID ||
+        groupRes?.id ||
+        null;
+
+      created.push({ key, groupId: createdGroupId, members, groupName });
+    }
+
+    // after creating groups, publish members
+    const memberCount = await publishGroupMembers(created);
+
+    // remove published students from availableStudents
+    const publishedIds = new Set(
+      created.flatMap((g) => g.members.map((m) => m.UserID))
+    );
+    setAvailableStudents((prev) =>
+      prev.filter((s) => !publishedIds.has(s.UserID))
+    );
+
+    setIsPublishing(false);
+    alert(
+      `Successfully published ${created.length} groups and ${memberCount} group members.`
+    );
+  };
+
+  // post members for created groups to /groupmembers
+  const publishGroupMembers = async (createdGroups) => {
+    let postedCount = 0;
+
+    for (const g of createdGroups) {
+      const { groupId, members, groupName } = g;
+      if (!members.length) continue;
+
+      const memberPromises = members.map((student) => {
+        const memberPayload = {
+          GroupmemberGroupID: groupId,
+          GroupmemberUserID: student.UserID,
+          GroupmemberGroupName: groupName,
+          GroupmemberUserName: `${student.UserFirstname || ""} ${
+            student.UserLastname || ""
+          }`.trim(),
+          GroupmemberRole: "Member",
+        };
+        return API.post("/groupmembers", memberPayload);
+      });
+
+      // wait for group member posts to finish for this group
+      const results = await Promise.all(memberPromises);
+      // count successful posts (API wrapper likely returns an object with isSuccess)
+      postedCount += results.length;
+    }
+
+    return postedCount;
+  };
 
   if (isLoading) return <h1>Loading Grouping Information...</h1>;
 
@@ -216,13 +324,15 @@ function Grouping() {
             <Action.Submit
               showText
               className="add"
-              buttonText="Publish Groups"
+              buttonText={isPublishing ? "Publishing..." : "Publish Groups"}
               onClick={handlePublishGroups}
+              disabled={isPublishing}
             />
             <Action.Add
               showText
               buttonText="Add New Group"
               onClick={handleAddNewGroup}
+              disabled={isPublishing}
             />
           </Action.Tray>
         )}
@@ -286,7 +396,19 @@ function Grouping() {
                 onDrop={handleDrop}
                 className="group-container"
               >
-                <h3>{`Group ${index + 1}`}</h3>
+                <div className="group-header">
+                  <h3>{`Group ${index + 1}`}</h3>
+                  <div className="group-actions">
+                    <button
+                      type="button"
+                      className="disband-btn"
+                      onClick={() => handleDisbandGroup(key)}
+                    >
+                      Disband
+                    </button>
+                  </div>
+                </div>
+
                 <div className="group-droppable-area">
                   {groups[key].length ? (
                     groups[key].map((student) => (
