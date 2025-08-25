@@ -91,7 +91,7 @@ function Grouping() {
     acceptedProposals.flatMap(p => [p.ProposerID, p.ProposeeID])
   );
 
-  // Generate proposal groups (middle column)
+  
   const groupedProposals = {};
   acceptedProposals.forEach(p => {
     if (!groupedProposals[p.ProposerID]) {
@@ -101,11 +101,7 @@ function Grouping() {
   });
   setProposalGroups(Object.values(groupedProposals));
 
-  // ✅ Do not auto-create groups on the right
-  // Leave them empty unless the user adds them manually
   setGroups({});
-
-  // Figure out which students are unassigned
   const unassignedStudents = workshopStudentIDs
     .filter(id => !acceptedStudentIDs.has(id))
     .map(id => allUsers.find(user => user.UserID === id))
@@ -125,17 +121,24 @@ function Grouping() {
       studentsToMove = [student];
       setAvailableStudents(prev => prev.filter(s => s.UserID !== student.UserID));
     } else if (sourceContainerId === "proposalGroups") {
-      if (!dataStudents.length) return;
-      studentsToMove = dataStudents
-        .map(sId => allUsers.find(s => s.UserID.toString() === sId))
-        .filter(Boolean);
+  if (!dataStudents.length) return;
 
-      // Remove the proposal group from ProposalArray
-      setProposalGroups(prev =>
-        prev.filter(group => {
-          const groupIds = group.map(s => s.toString());
-          return JSON.stringify(groupIds) !== JSON.stringify(dataStudents);
-        })
+  studentsToMove = dataStudents
+    .map(sId => allUsers.find(s => s.UserID.toString() === sId))
+    .filter(Boolean);
+
+  setProposalGroups(prev =>
+    prev
+      .filter(group => {
+        // remove the dragged group
+        const groupIds = group.map(s => s.toString());
+        return JSON.stringify(groupIds) !== JSON.stringify(dataStudents);
+      })
+      .map(group =>
+        // strip out any students that were just moved
+        group.filter(sId => !dataStudents.includes(sId.toString()))
+      )
+      .filter(group => group.length > 0) // drop empty groups
       );
     } else if (groups[sourceContainerId]) {
       if (dataStudents.length) {
