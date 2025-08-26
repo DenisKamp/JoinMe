@@ -273,7 +273,7 @@ if (incompleteGroups.length > 0) {
         .filter((n) => n > 0);
 
       const nextNumber = usedNumbers.length ? Math.max(...usedNumbers) + 1 : 1;
-      const groupName = `Group ${workshopCode}${nextNumber}`;
+      const groupName = `${workshopCode}${nextNumber}`;
 
       const groupPayload = {
         GroupName: groupName,
@@ -284,8 +284,7 @@ if (incompleteGroups.length > 0) {
       };
 
       const groupRes = await API.post("/groups", groupPayload);
-      const createdGroupId =
-        groupRes?.result?.GroupID || groupRes?.GroupID || groupRes?.id || null;
+      const createdGroupId = groupRes?.result?.[0]?.GroupID || null;
 
       if (createdGroupId) {
         created.push({ key, groupId: createdGroupId, members, groupName });
