@@ -14,14 +14,15 @@ function Grouping() {
   const [moduleMembers, setModuleMembers] = useState([]);
   const [workshops, setWorkshops] = useState([]);
 
-  const [selectedWorkshopId, setSelectedWorkshopId] = useState("");
-  const [availableStudents, setAvailableStudents] = useState([]);
-  const [groups, setGroups] = useState({});
+  const [groups, setGroups] = useState({}); // Draft groups
   const [proposalGroups, setProposalGroups] = useState([]);
+  const [publishedGroups, setPublishedGroups] = useState([]); // Persisted groups
+  const [selectedWorkshopId, setSelectedWorkshopId] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [assessmentName, setAssessmentName] = useState("");
   const [isPublishing, setIsPublishing] = useState(false);
 
+  // Fetch assessment, proposals, users, module members, workshops
   useEffect(() => {
     const fetchAllData = async () => {
       setIsLoading(true);
@@ -52,10 +53,7 @@ function Grouping() {
               .filter((m) => m.ModulememberWorkshopID)
               .map((m) => [
                 m.ModulememberWorkshopID,
-                {
-                  id: m.ModulememberWorkshopID,
-                  name: m.ModulememberWorkshopName,
-                },
+                { id: m.ModulememberWorkshopID, name: m.ModulememberWorkshopName },
               ])
           ).values()
         );
@@ -68,10 +66,83 @@ function Grouping() {
     fetchAllData();
   }, [AssessmentID]);
 
+  // Fetch published groups and members for selected workshop
+  useEffect(() => {
+    const fetchGroupsAndMembers = async () => {
+      if (!selectedWorkshopId) {
+        setPublishedGroups([]);
+        return;
+      }
+
+      try {
+        const [groupsRes, membersRes] = await Promise.all([
+          API.get(`/groups?AssessmentID=${AssessmentID}`),
+          API.get(`/groupmembers?AssessmentID=${AssessmentID}`),
+        ]);
+
+        if (!groupsRes.isSuccess || !membersRes.isSuccess) {
+          setPublishedGroups([]);
+          return;
+        }
+
+        const selectedWorkshop = workshops.find(
+          (w) => String(w.id) === selectedWorkshopId
+        );
+        const workshopCode = selectedWorkshop?.name || selectedWorkshopId;
+
+        const filteredGroups = groupsRes.result.filter(
+  (g) =>
+    g.GroupName.includes(workshopCode) &&
+    g.GroupAssessmentID === Number(AssessmentID)
+);
+
+        const allGroupMembers = membersRes.result;
+
+        const groupsWithMembers = filteredGroups.map((group) => {
+          const members = allGroupMembers.filter(
+            (m) => m.GroupmemberGroupID === group.GroupID
+          );
+
+          const mappedMembers = members
+            .map((m) => allUsers.find((u) => u.UserID === m.GroupmemberUserID))
+            .filter(Boolean)
+            .filter((v, i, a) => a.findIndex(u => u.UserID === v.UserID) === i);
+
+          return { groupName: group.GroupName, members: mappedMembers };
+        });
+
+        setPublishedGroups(groupsWithMembers);
+      } catch (error) {
+        console.error("Error fetching published groups:", error);
+        setPublishedGroups([]);
+      }
+    };
+
+    fetchGroupsAndMembers();
+  }, [selectedWorkshopId, AssessmentID, workshops, allUsers]);
+
+  // Available students exclude draft and published members
+  const availableStudents = (() => {
+    if (!selectedWorkshopId || !moduleMembers.length) return [];
+
+    const workshopStudentIDs = moduleMembers
+      .filter((m) => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
+      .map((m) => m.ModulememberUserID);
+
+    const assignedStudentIDs = new Set([
+      ...Object.values(groups).flat().map((s) => s.UserID),
+      ...publishedGroups.flatMap((g) => g.members.map((s) => s.UserID)),
+    ]);
+
+    return workshopStudentIDs
+      .filter((id) => !assignedStudentIDs.has(id))
+      .map((id) => allUsers.find((user) => user.UserID === id))
+      .filter(Boolean);
+  })();
+
+  // Proposal groups
   useEffect(() => {
     if (!selectedWorkshopId || !moduleMembers.length) {
-      setAvailableStudents([]);
-      setGroups({});
       setProposalGroups([]);
       return;
     }
@@ -88,35 +159,27 @@ function Grouping() {
         p.ProposalConfirmationID === 1
     );
 
-    const acceptedStudentIDs = new Set(
-      acceptedProposals.flatMap((p) => [p.ProposerID, p.ProposeeID])
-    );
-
     const groupedProposals = {};
     acceptedProposals.forEach((p) => {
-      if (!groupedProposals[p.ProposerID]) {
-        groupedProposals[p.ProposerID] = [p.ProposerID];
-      }
+      if (!groupedProposals[p.ProposerID]) groupedProposals[p.ProposerID] = [p.ProposerID];
       groupedProposals[p.ProposerID].push(p.ProposeeID);
     });
+
     setProposalGroups(Object.values(groupedProposals));
+  }, [selectedWorkshopId, allProposals, moduleMembers, AssessmentID]);
 
-    setGroups({});
-    const unassignedStudents = workshopStudentIDs
-      .filter((id) => !acceptedStudentIDs.has(id))
-      .map((id) => allUsers.find((user) => user.UserID === id))
-      .filter(Boolean);
-
-    setAvailableStudents(unassignedStudents);
-  }, [selectedWorkshopId, allProposals, allUsers, moduleMembers]);
-
-  const handleDrop = (
-    id,
-    sourceContainerId,
-    destinationContainerId,
-    dataStudents = []
-  ) => {
+  // Drag/drop logic
+  const handleDrop = (id, sourceContainerId, destinationContainerId, dataStudents = []) => {
     if (sourceContainerId === destinationContainerId) return;
+
+    if (
+      destinationContainerId !== "available" &&
+      groups[destinationContainerId] &&
+      groups[destinationContainerId].length >= 5
+    ) {
+      alert("A group cannot have more than 5 students.");
+      return;
+    }
 
     let studentsToMove = [];
 
@@ -124,29 +187,16 @@ function Grouping() {
       const student = allUsers.find((s) => s.UserID.toString() === id);
       if (!student) return;
       studentsToMove = [student];
-      setAvailableStudents((prev) =>
-        prev.filter((s) => s.UserID !== student.UserID)
-      );
     } else if (sourceContainerId === "proposalGroups") {
       if (!dataStudents.length) return;
-
       studentsToMove = dataStudents
         .map((sId) => allUsers.find((s) => s.UserID.toString() === sId))
         .filter(Boolean);
 
-      setProposalGroups(
-        (prev) =>
-          prev
-            .filter((group) => {
-              // remove the dragged group
-              const groupIds = group.map((s) => s.toString());
-              return JSON.stringify(groupIds) !== JSON.stringify(dataStudents);
-            })
-            .map((group) =>
-              // strip out any students that were just moved
-              group.filter((sId) => !dataStudents.includes(sId.toString()))
-            )
-            .filter((group) => group.length > 0) // drop empty groups
+      setProposalGroups((prev) =>
+        prev
+          .map((group) => group.filter((sId) => !dataStudents.includes(sId.toString())))
+          .filter((group) => group.length > 0)
       );
     } else if (groups[sourceContainerId]) {
       if (dataStudents.length) {
@@ -154,30 +204,21 @@ function Grouping() {
           dataStudents.includes(s.UserID.toString())
         );
       } else {
-        const student = groups[sourceContainerId].find(
-          (s) => s.UserID.toString() === id
-        );
+        const student = groups[sourceContainerId].find((s) => s.UserID.toString() === id);
         if (!student) return;
         studentsToMove = [student];
       }
 
       setGroups((prev) => ({
         ...prev,
-        [sourceContainerId]: prev[sourceContainerId].filter(
-          (s) => !studentsToMove.includes(s)
-        ),
+        [sourceContainerId]: prev[sourceContainerId].filter((s) => !studentsToMove.includes(s)),
       }));
     }
 
-    if (destinationContainerId === "available") {
-      setAvailableStudents((prev) => [...prev, ...studentsToMove]);
-    } else {
+    if (destinationContainerId !== "available") {
       setGroups((prev) => ({
         ...prev,
-        [destinationContainerId]: [
-          ...(prev[destinationContainerId] || []),
-          ...studentsToMove,
-        ],
+        [destinationContainerId]: [...(prev[destinationContainerId] || []), ...studentsToMove],
       }));
     }
   };
@@ -189,111 +230,88 @@ function Grouping() {
 
   const handleDisbandGroup = (groupKey) => {
     setGroups((prev) => {
-      const members = prev[groupKey] || [];
-
-      // Add members back to availableStudents without creating duplicates,
-      // and prepend them so they are visible immediately.
-      if (members.length) {
-        setAvailableStudents((availPrev) => {
-          const existingIds = new Set(availPrev.map((s) => s.UserID));
-          const newStudents = members.filter((m) => !existingIds.has(m.UserID));
-          return [...newStudents, ...availPrev];
-        });
-      }
-
       const { [groupKey]: _, ...rest } = prev;
       return rest;
     });
   };
 
-  // create groups (posts to /groups) and return array of { key, groupId, members, groupName }
   const handlePublishGroups = async () => {
     if (isPublishing) return;
     setIsPublishing(true);
 
+    const incompleteGroups = Object.values(groups).filter((members) => members.length < 5);
+if (incompleteGroups.length > 0) {
+  alert("All groups must have exactly 5 students before publishing.");
+  setIsPublishing(false);
+  return;
+}
     const selectedWorkshop = workshops.find(
       (w) => String(w.id) === String(selectedWorkshopId)
     );
-    const workshopName = selectedWorkshop
-      ? selectedWorkshop.name
-      : selectedWorkshopId;
+    const workshopCode = selectedWorkshop?.name || selectedWorkshopId;
+
     const assessmentId = Number(AssessmentID) || null;
-    const workshopId = Number(selectedWorkshopId) || null;
+    const moduleID = moduleMembers.length ? moduleMembers[0].ModulememberModuleID : null;
+    const moduleName = moduleMembers.length ? moduleMembers[0].ModulememberModuleName : "";
 
     const groupKeys = Object.keys(groups);
     const created = [];
 
-    for (let i = 0; i < groupKeys.length; i++) {
-      const key = groupKeys[i];
+    // Fetch existing groups for naming
+    const existingGroupsRes = await API.get(`/groups?AssessmentID=${AssessmentID}`);
+    const existingGroups = existingGroupsRes.isSuccess ? existingGroupsRes.result : [];
+
+    for (let key of groupKeys) {
       const members = groups[key] || [];
       if (!members.length) continue;
 
-      const groupName = `Group ${workshopName} ${i + 1}`;
+      const usedNumbers = existingGroups
+        .map((g) => {
+          const match = g.GroupName.match(new RegExp(`^Group ${workshopCode}(\\d+)$`));
+          return match ? parseInt(match[1], 10) : 0;
+        })
+        .filter((n) => n > 0);
+
+      const nextNumber = usedNumbers.length ? Math.max(...usedNumbers) + 1 : 1;
+      const groupName = `Group ${workshopCode}${nextNumber}`;
+
       const groupPayload = {
-        GroupAssessmentID: assessmentId,
-        GroupWorkshopID: workshopId,
         GroupName: groupName,
-        GroupDescription: `${groupName} for ${assessmentName}`,
+        GroupAssessmentID: assessmentId,
+        GroupAssessmentName: assessmentName,
+        GroupModuleID: moduleID,
+        GroupModuleName: moduleName,
       };
 
       const groupRes = await API.post("/groups", groupPayload);
-
       const createdGroupId =
-        (groupRes &&
-          groupRes.result &&
-          (groupRes.result.GroupID || groupRes.result.id)) ||
-        groupRes?.GroupID ||
-        groupRes?.id ||
-        null;
+        groupRes?.result?.GroupID || groupRes?.GroupID || groupRes?.id || null;
 
-      created.push({ key, groupId: createdGroupId, members, groupName });
+      if (createdGroupId) {
+        created.push({ key, groupId: createdGroupId, members, groupName });
+      }
     }
 
-    // after creating groups, publish members
-    const memberCount = await publishGroupMembers(created);
-
-    // remove published students from availableStudents
-    const publishedIds = new Set(
-      created.flatMap((g) => g.members.map((m) => m.UserID))
-    );
-    setAvailableStudents((prev) =>
-      prev.filter((s) => !publishedIds.has(s.UserID))
-    );
-
-    setIsPublishing(false);
-    alert(
-      `Successfully published ${created.length} groups and ${memberCount} group members.`
-    );
-  };
-
-  // post members for created groups to /groupmembers
-  const publishGroupMembers = async (createdGroups) => {
-    let postedCount = 0;
-
-    for (const g of createdGroups) {
+    // Post members
+    for (const g of created) {
       const { groupId, members, groupName } = g;
       if (!members.length) continue;
 
-      const memberPromises = members.map((student) => {
-        const memberPayload = {
-          GroupmemberGroupID: groupId,
-          GroupmemberUserID: student.UserID,
-          GroupmemberGroupName: groupName,
-          GroupmemberUserName: `${student.UserFirstname || ""} ${
-            student.UserLastname || ""
-          }`.trim(),
-          GroupmemberRole: "Member",
-        };
-        return API.post("/groupmembers", memberPayload);
-      });
-
-      // wait for group member posts to finish for this group
-      const results = await Promise.all(memberPromises);
-      // count successful posts (API wrapper likely returns an object with isSuccess)
-      postedCount += results.length;
+      await Promise.all(
+        members.map((student) =>
+          API.post("/groupmembers", {
+            GroupmemberGroupID: groupId,
+            GroupmemberUserID: student.UserID,
+            GroupmemberGroupName: groupName,
+            GroupmemberUserName: `${student.UserFirstname || ""} ${student.UserLastname || ""}`.trim(),
+          })
+        )
+      );
     }
 
-    return postedCount;
+    setGroups({});
+    setIsPublishing(false);
+    alert(`Successfully published ${created.length} groups.`);
   };
 
   if (isLoading) return <h1>Loading Grouping Information...</h1>;
@@ -342,11 +360,7 @@ function Grouping() {
         <div className="grouping-workspace">
           {/* Available Students */}
           <div className="students-pane">
-            <Droppable
-              id="available"
-              onDrop={handleDrop}
-              className="group-container full-height"
-            >
+            <Droppable id="available" onDrop={handleDrop} className="group-container full-height">
               <h3>Available Students</h3>
               <div className="group-droppable-area">
                 {availableStudents.length ? (
@@ -357,20 +371,12 @@ function Grouping() {
                       sourceContainerId="available"
                       className="student-card"
                     >
-                      <img
-                        src={student.UserImageURL}
-                        alt={student.UserFirstname}
-                        className="student-avatar"
-                      />
-                      <p>
-                        {student.UserFirstname} {student.UserLastname}
-                      </p>
+                      <img src={student.UserImageURL} alt={student.UserFirstname} className="student-avatar" />
+                      <p>{student.UserFirstname} {student.UserLastname}</p>
                     </Draggable>
                   ))
                 ) : (
-                  <div className="empty-group-placeholder">
-                    No students available
-                  </div>
+                  <div className="empty-group-placeholder">No students available</div>
                 )}
               </div>
             </Droppable>
@@ -387,61 +393,57 @@ function Grouping() {
             />
           </div>
 
-          {/* Groups */}
+          {/* Draft Groups */}
           <div className="groups-pane">
             {Object.keys(groups).map((key, index) => (
-              <Droppable
-                key={key}
-                id={key}
-                onDrop={handleDrop}
-                className="group-container"
-              >
+              <Droppable key={key} id={key} onDrop={handleDrop} className="group-container">
                 <div className="group-header">
                   <h3>{`Group ${index + 1}`}</h3>
                   <div className="group-actions">
-                    <button
-                      type="button"
-                      className="disband-btn"
-                      onClick={() => handleDisbandGroup(key)}
-                    >
-                      Disband
-                    </button>
+                    <button type="button" className="disband-btn" onClick={() => handleDisbandGroup(key)}>Disband</button>
                   </div>
                 </div>
-
                 <div className="group-droppable-area">
                   {groups[key].length ? (
                     groups[key].map((student) => (
-                      <Draggable
-                        key={student.UserID}
-                        id={student.UserID.toString()}
-                        sourceContainerId={key}
-                        className="student-card"
-                      >
-                        <img
-                          src={student.UserImageURL}
-                          alt={student.UserName}
-                          className="student-avatar"
-                        />
-                        <p>
-                          {student.UserFirstname} {student.UserLastname}
-                        </p>
+                      <Draggable key={student.UserID} id={student.UserID.toString()} sourceContainerId={key} className="student-card">
+                        <img src={student.UserImageURL} alt={student.UserName} className="student-avatar" />
+                        <p>{student.UserFirstname} {student.UserLastname}</p>
                       </Draggable>
                     ))
                   ) : (
-                    <div className="empty-group-placeholder">
-                      Drop students here
-                    </div>
+                    <div className="empty-group-placeholder">Drop students here</div>
                   )}
                 </div>
               </Droppable>
             ))}
           </div>
+
+          {/* Published Groups */}
+          <div className="groups-pane">
+            {publishedGroups.map((g, index) => (
+              <div key={index} className="group-container published">
+                <div className="group-header">
+                  <h3>{g.groupName}</h3>
+                </div>
+                <div className="group-droppable-area">
+                  {g.members.length ? (
+                    g.members.map((student) => (
+                      <div key={student.UserID} className="student-card">
+                        <img src={student.UserImageURL} alt={student.UserName} className="student-avatar" />
+                        <p>{student.UserFirstname} {student.UserLastname}</p>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="empty-group-placeholder">No students</div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
-        <p className="selection-prompt">
-          Please select a workshop to begin grouping students.
-        </p>
+        <p className="selection-prompt">Please select a workshop to begin grouping students.</p>
       )}
     </>
   );
