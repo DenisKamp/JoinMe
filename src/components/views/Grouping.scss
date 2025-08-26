@@ -67,6 +67,22 @@
   }
 }
 
+.group-container.scrollable {
+  max-height: 80vh; 
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollable-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(80vh - 60px); 
+  padding-right: 8px; 
+}
+
+
+
 .group-droppable-area {
     min-height: 150px;
     flex-grow: 1;

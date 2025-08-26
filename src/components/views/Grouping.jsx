@@ -409,10 +409,10 @@ function Grouping() {
             <Droppable
               id="available"
               onDrop={handleDrop}
-              className="group-container full-height"
+              className="group-container full-height scrollable"
             >
               <h3>Available Students</h3>
-              <div className="group-droppable-area">
+              <div className="group-droppable-area scrollable-content">
                 {availableStudents.length ? (
                   availableStudents.map((student) => (
                     <Draggable
