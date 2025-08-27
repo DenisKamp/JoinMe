@@ -1,0 +1,153 @@
+// src/pages/Grouping.scss
+
+.grouping-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.workshop-selector {
+  label { margin-right: 10px; font-weight: 500; }
+  select { padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; font-size: 1rem; }
+}
+
+.selection-prompt {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #666;
+  margin-top: 40px;
+}
+
+// Main two-column workspace
+.grouping-workspace {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+// Left side panel
+.students-pane {
+  flex: 1;
+  max-width: 320px;
+}
+
+// Right side panel
+.groups-pane {
+  flex: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+// Shared styles for all containers
+.group-container {
+  background-color: #e5e4e4;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 15px;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+
+  &.full-height {
+    width: 100%;
+  }
+
+  h3 {
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e0e0e0;
+    color: #333;
+    text-align: center;
+  }
+}
+
+.group-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px; /* Adds space between the title and the button */
+}
+
+.group-container.scrollable {
+  max-height: 80vh; 
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollable-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(80vh - 60px); 
+  padding-right: 8px; 
+}
+
+
+
+.group-droppable-area {
+    min-height: 150px;
+    flex-grow: 1;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    padding: 10px;
+}
+
+.student-card {
+  background-color: #fff;
+  border: 1px solid #ddd;
+  padding: 10px 15px;
+  margin-bottom: 8px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  cursor: grab;
+
+  &:hover {
+    border-color: #007bff;
+  }
+}
+
+.student-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.empty-group-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    min-height: 100px;
+    color: #999;
+    border: 2px dashed #ccc;
+    border-radius: 5px;
+    padding: 20px;
+    text-align: center;
+}
+
+.disband-btn {
+  background-color: #f44336; /* Red */
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  /* margin-top: 10px; */ /* Removed from here */
+  border-radius: 5px;
+  
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #d32f2f; /* Darker red on hover */
+  }
+}

@@ -14,7 +14,7 @@ import ProposalList from "./ProposalList.jsx";
 
 function Proposal() {
   const [results, setResults] = useState(null);
-  const [proposals, setProposals] = useState([]);
+  const [proposals, setProposals] = useState(null);
   const [loadingProposals, setLoadingProposals] = useState("Loading...");
   const [images, setImages] = useState([]);
   const { selectedAssessmentID } = useParams();
@@ -42,6 +42,7 @@ function Proposal() {
   const submissionDate = assessment?.AssessmentSubmissiondate
     ? new Date(assessment.AssessmentSubmissiondate)
     : null;
+
   const [selfProposal, setSelfProposal] = useState(initialProposals);
 
   // Initialisation....................
