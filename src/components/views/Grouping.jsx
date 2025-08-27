@@ -22,7 +22,9 @@ function Grouping() {
   const [assessmentName, setAssessmentName] = useState("");
   const [isPublishing, setIsPublishing] = useState(false);
 
-
+const publishedStudentIDs = new Set(
+  publishedGroups.flatMap(g => g.members.map(s => s.UserID))
+);
   useEffect(() => {
     const fetchAllData = async () => {
       setIsLoading(true);
@@ -445,13 +447,15 @@ function Grouping() {
 
           {/* Proposal Groups */}
           <div className="students-pane">
-            <ProposalArray
-              selectedWorkshopId={selectedWorkshopId}
-              allUsers={allUsers}
-              proposalGroups={proposalGroups}
-              setProposalGroups={setProposalGroups}
-              handleDrop={handleDrop}
-            />
+            
+<ProposalArray
+  selectedWorkshopId={selectedWorkshopId}
+  allUsers={allUsers}
+  proposalGroups={proposalGroups}
+  setProposalGroups={setProposalGroups}
+  handleDrop={handleDrop}
+  publishedStudentIDs={publishedStudentIDs}
+/>
           </div>
 
           {/* Draft Groups */}
