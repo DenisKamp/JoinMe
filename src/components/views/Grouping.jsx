@@ -70,12 +70,11 @@ function Grouping() {
   }, [AssessmentID]);
 
   // Fetch published groups and members for selected workshop
-  useEffect(() => {
-    const fetchGroupsAndMembers = async () => {
-      if (!selectedWorkshopId) {
-        setPublishedGroups([]);
-        return;
-      }
+  const fetchGroupsAndMembers = async () => {
+  if (!selectedWorkshopId) {
+    setPublishedGroups([]);
+    return;
+  }
 
       try {
         const [groupsRes, membersRes] = await Promise.all([
@@ -123,8 +122,9 @@ function Grouping() {
       }
     };
 
-    fetchGroupsAndMembers();
-  }, [selectedWorkshopId, AssessmentID, workshops, allUsers]);
+    useEffect(() => {
+  fetchGroupsAndMembers();
+}, [selectedWorkshopId, AssessmentID, workshops, allUsers]);
 
   // Available students exclude draft and published members
   const availableStudents = (() => {
@@ -358,6 +358,8 @@ function Grouping() {
     setGroups({});
     setIsPublishing(false);
     alert(`Successfully published ${created.length} groups.`);
+
+    await fetchGroupsAndMembers(); 
   };
 
   if (isLoading) return <h1>Loading Grouping Information...</h1>;
