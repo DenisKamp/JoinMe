@@ -14,15 +14,15 @@ function Grouping() {
   const [moduleMembers, setModuleMembers] = useState([]);
   const [workshops, setWorkshops] = useState([]);
 
-  const [groups, setGroups] = useState({}); // Draft groups
+  const [groups, setGroups] = useState({});
   const [proposalGroups, setProposalGroups] = useState([]);
-  const [publishedGroups, setPublishedGroups] = useState([]); // Persisted groups
+  const [publishedGroups, setPublishedGroups] = useState([]); 
   const [selectedWorkshopId, setSelectedWorkshopId] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [assessmentName, setAssessmentName] = useState("");
   const [isPublishing, setIsPublishing] = useState(false);
 
-  // Fetch assessment, proposals, users, module members, workshops
+
   useEffect(() => {
     const fetchAllData = async () => {
       setIsLoading(true);
@@ -59,7 +59,10 @@ function Grouping() {
                 },
               ])
           ).values()
+        ).sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { numeric: true })
         );
+
         setWorkshops(uniqueWorkshops);
       }
 
@@ -69,64 +72,61 @@ function Grouping() {
     fetchAllData();
   }, [AssessmentID]);
 
-  // Fetch published groups and members for selected workshop
   const fetchGroupsAndMembers = async () => {
-  if (!selectedWorkshopId) {
-    setPublishedGroups([]);
-    return;
-  }
+    if (!selectedWorkshopId) {
+      setPublishedGroups([]);
+      return;
+    }
 
-      try {
-        const [groupsRes, membersRes] = await Promise.all([
-          API.get(`/groups?AssessmentID=${AssessmentID}`),
-          API.get(`/groupmembers?AssessmentID=${AssessmentID}`),
-        ]);
+    try {
+      const [groupsRes, membersRes] = await Promise.all([
+        API.get(`/groups?AssessmentID=${AssessmentID}`),
+        API.get(`/groupmembers?AssessmentID=${AssessmentID}`),
+      ]);
 
-        if (!groupsRes.isSuccess || !membersRes.isSuccess) {
-          setPublishedGroups([]);
-          return;
-        }
-
-        const selectedWorkshop = workshops.find(
-          (w) => String(w.id) === selectedWorkshopId
-        );
-        const workshopCode = selectedWorkshop?.name || selectedWorkshopId;
-
-        const filteredGroups = groupsRes.result.filter(
-          (g) =>
-            g.GroupName.includes(workshopCode) &&
-            g.GroupAssessmentID === Number(AssessmentID)
-        );
-
-        const allGroupMembers = membersRes.result;
-
-        const groupsWithMembers = filteredGroups.map((group) => {
-          const members = allGroupMembers.filter(
-            (m) => m.GroupmemberGroupID === group.GroupID
-          );
-
-          const mappedMembers = members
-            .map((m) => allUsers.find((u) => u.UserID === m.GroupmemberUserID))
-            .filter(Boolean)
-            .filter(
-              (v, i, a) => a.findIndex((u) => u.UserID === v.UserID) === i
-            );
-
-          return { groupName: group.GroupName, members: mappedMembers };
-        });
-
-        setPublishedGroups(groupsWithMembers);
-      } catch (error) {
-        console.error("Error fetching published groups:", error);
+      if (!groupsRes.isSuccess || !membersRes.isSuccess) {
         setPublishedGroups([]);
+        return;
       }
-    };
 
-    useEffect(() => {
-  fetchGroupsAndMembers();
-}, [selectedWorkshopId, AssessmentID, workshops, allUsers]);
+      const selectedWorkshop = workshops.find(
+        (w) => String(w.id) === selectedWorkshopId
+      );
+      const workshopCode = selectedWorkshop?.name || selectedWorkshopId;
 
-  // Available students exclude draft and published members
+      const filteredGroups = groupsRes.result.filter(
+        (g) =>
+          g.GroupName.includes(workshopCode) &&
+          g.GroupAssessmentID === Number(AssessmentID)
+      );
+
+      const allGroupMembers = membersRes.result;
+
+      const groupsWithMembers = filteredGroups.map((group) => {
+        const members = allGroupMembers.filter(
+          (m) => m.GroupmemberGroupID === group.GroupID
+        );
+
+        const mappedMembers = members
+          .map((m) => allUsers.find((u) => u.UserID === m.GroupmemberUserID))
+          .filter(Boolean)
+          .filter((v, i, a) => a.findIndex((u) => u.UserID === v.UserID) === i);
+
+        return { groupName: group.GroupName, members: mappedMembers };
+      });
+
+      setPublishedGroups(groupsWithMembers);
+    } catch (error) {
+      console.error("Error fetching published groups:", error);
+      setPublishedGroups([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchGroupsAndMembers();
+  }, [selectedWorkshopId, AssessmentID, workshops, allUsers]);
+
+
   const availableStudents = (() => {
     if (!selectedWorkshopId || !moduleMembers.length) return [];
 
@@ -147,7 +147,6 @@ function Grouping() {
       .filter(Boolean);
   })();
 
-  // Proposal groups
   useEffect(() => {
     if (!selectedWorkshopId || !moduleMembers.length) {
       setProposalGroups([]);
@@ -176,7 +175,6 @@ function Grouping() {
     setProposalGroups(Object.values(groupedProposals));
   }, [selectedWorkshopId, allProposals, moduleMembers, AssessmentID]);
 
-  // Drag/drop logic
   const handleDrop = (
     id,
     sourceContainerId,
@@ -251,12 +249,12 @@ function Grouping() {
   };
 
   const handleDisbandGroup = (groupKey) => {
-  setGroups((prev) => {
-    const groupMembers = prev[groupKey] || [];
-    const { [groupKey]: _, ...rest } = prev;
-    return rest;
-  });
-};
+    setGroups((prev) => {
+      const groupMembers = prev[groupKey] || [];
+      const { [groupKey]: _, ...rest } = prev;
+      return rest;
+    });
+  };
 
   const handlePublishGroups = async () => {
     if (isPublishing) return;
@@ -287,7 +285,6 @@ function Grouping() {
     const groupKeys = Object.keys(groups);
     const created = [];
 
-    // Fetch existing groups for naming
     const existingGroupsRes = await API.get(
       `/groups?AssessmentID=${AssessmentID}`
     );
@@ -295,16 +292,18 @@ function Grouping() {
       ? existingGroupsRes.result
       : [];
 
-    // Create a running list that includes both existing and newly created groups
     let allGroups = [...existingGroups];
 
     for (let key of groupKeys) {
       const members = groups[key] || [];
       if (!members.length) continue;
 
-      // Calculate used numbers from ALL groups (existing + newly created in this session)
       const usedNumbers = allGroups
-        .filter((g) => g.GroupName.includes(workshopCode)) // Filter by workshop code first
+        .filter(
+          (g) =>
+            g.GroupAssessmentID === assessmentId &&
+            g.GroupName.includes(workshopCode)
+        )
         .map((g) => {
           const match = g.GroupName.match(new RegExp(`${workshopCode}(\\d+)$`));
           return match ? parseInt(match[1], 10) : 0;
@@ -328,7 +327,6 @@ function Grouping() {
       if (createdGroupId) {
         created.push({ key, groupId: createdGroupId, members, groupName });
 
-        // Add the newly created group to our running list for next iteration
         allGroups.push({
           GroupID: createdGroupId,
           GroupName: groupName,
@@ -337,7 +335,6 @@ function Grouping() {
       }
     }
 
-    // ...existing code for posting members...
     for (const g of created) {
       const { groupId, members, groupName } = g;
       if (!members.length) continue;
@@ -360,7 +357,7 @@ function Grouping() {
     setIsPublishing(false);
     alert(`Successfully published ${created.length} groups.`);
 
-    await fetchGroupsAndMembers(); 
+    await fetchGroupsAndMembers();
   };
 
   if (isLoading) return <h1>Loading Grouping Information...</h1>;
@@ -375,7 +372,8 @@ function Grouping() {
           <select
             id="workshop-select"
             value={selectedWorkshopId}
-            onChange={(e) => {setSelectedWorkshopId(e.target.value);
+            onChange={(e) => {
+              setSelectedWorkshopId(e.target.value);
               setGroups({});
             }}
           >
