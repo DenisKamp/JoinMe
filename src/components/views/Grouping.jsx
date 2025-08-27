@@ -251,11 +251,12 @@ function Grouping() {
   };
 
   const handleDisbandGroup = (groupKey) => {
-    setGroups((prev) => {
-      const { [groupKey]: _, ...rest } = prev;
-      return rest;
-    });
-  };
+  setGroups((prev) => {
+    const groupMembers = prev[groupKey] || [];
+    const { [groupKey]: _, ...rest } = prev;
+    return rest;
+  });
+};
 
   const handlePublishGroups = async () => {
     if (isPublishing) return;
@@ -374,7 +375,9 @@ function Grouping() {
           <select
             id="workshop-select"
             value={selectedWorkshopId}
-            onChange={(e) => setSelectedWorkshopId(e.target.value)}
+            onChange={(e) => {setSelectedWorkshopId(e.target.value);
+              setGroups({});
+            }}
           >
             <option value="">-- Please select a workshop --</option>
             {workshops.map((ws) => (
