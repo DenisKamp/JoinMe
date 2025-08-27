@@ -137,11 +137,10 @@ const publishedStudentIDs = new Set(
       .map((m) => m.ModulememberUserID);
 
     const assignedStudentIDs = new Set([
-      ...Object.values(groups)
-        .flat()
-        .map((s) => s.UserID),
-      ...publishedGroups.flatMap((g) => g.members.map((s) => s.UserID)),
-    ]);
+  ...Object.values(groups).flat().map((s) => s.UserID),
+  ...publishedGroups.flatMap((g) => g.members.map((s) => s.UserID)),
+  ...proposalGroups.flat().map((id) => Number(id)),
+]);
 
     return workshopStudentIDs
       .filter((id) => !assignedStudentIDs.has(id))

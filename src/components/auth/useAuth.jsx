@@ -1,17 +1,24 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  // Initialisation --------------------------
-  // State --------------------------------
-  const [loggedInUser, setLoggedInUser] = useState(null);
 
-  // Handlers -----------------------------
+  const [loggedInUser, setLoggedInUser] = useState(() => {
+    const savedUser = sessionStorage.getItem("loggedInUser");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+
+  useEffect(() => {
+    if (loggedInUser) {
+      sessionStorage.setItem("loggedInUser", JSON.stringify(loggedInUser));
+    } else {
+      sessionStorage.removeItem("loggedInUser");
+    }
+  }, [loggedInUser]);
+
   const login = (user) => setLoggedInUser(user);
   const logout = () => setLoggedInUser(null);
-
-  // View ---------------------------------
 
   return (
     <AuthContext.Provider value={{ loggedInUser, login, logout }}>

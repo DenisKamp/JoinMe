@@ -39,8 +39,8 @@ function Proposal() {
     useState(false);
 
   const today = new Date();
-  const submissionDate = assessment?.AssessmentSubmissiondate
-    ? new Date(assessment.AssessmentSubmissiondate)
+  const proposalDeadline = assessment?.AssessmentProposaldeadline
+    ? new Date(assessment.AssessmentProposaldeadline)
     : null;
 
   const [selfProposal, setSelfProposal] = useState(initialProposals);
@@ -181,7 +181,7 @@ function Proposal() {
   };
 
   // View..............................
-  if (submissionDate && today > submissionDate) {
+  if (proposalDeadline && today > proposalDeadline) {
     return (
       <h1>Submission date has passed. You can no longer submit proposals.</h1>
     );
@@ -212,7 +212,6 @@ function Proposal() {
           <h1>
             Proposals for{" "}
             {assessment ? assessment.AssessmentName : "Loading..."}
-            {console.log(submissionDate)}
           </h1>
           <h2 className="workshop-title">Your Workshop: {workshopName}</h2>
           <Action.DefaultAction

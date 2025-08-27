@@ -16,35 +16,21 @@ function Assessment() {
 
   const [moduleData] = useLoad(moduleEndpoint);
   const [assessments, , loadingAssessmentsMessage, loadAssessments] =
-    useLoad(assessmentEndpoint);  const [allUsers] = useLoad(`/users`);
+    useLoad(assessmentEndpoint);
+
+  const [allUsers] = useLoad("/users");
+
   const [showForm, formTitle, openForm, closeForm] = useModal(false);
   const [initialValues, setInitialValues] = useState(null);
   const [isReadOnly, setIsReadOnly] = useState(false);
+
   const [studentGroups, setStudentGroups] = useState({});
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState(null);
 
   const rawModule = Array.isArray(moduleData)
     ? moduleData[0]
-    : "moduleData not found";
-
-  const mapMemberToUser = (m) => {
-    const u = Array.isArray(allUsers)
-      ? allUsers.find((uu) => uu.UserID === m.GroupmemberUserID)
-      : null;
-
-    if (u) return u;
-
-    const parts = (m.GroupmemberUserName || "").trim().split(" ");
-    const first = parts[0] || m.GroupmemberUserName || "";
-    const last = parts.slice(1).join(" ");
-    return {
-      UserID: m.GroupmemberUserID,
-      UserFirstname: first,
-      UserLastname: last,
-      UserImageURL: "",
-    };
-  };
+    : { ModuleName: "Module not found" };
 
   const fetchMyGroupForAssessment = async (assessmentId) => {
     const [groupsRes, membersRes] = await Promise.all([
@@ -52,17 +38,13 @@ function Assessment() {
       API.get("/groupmembers"),
     ]);
 
-    if (!groupsRes.isSuccess || !membersRes.isSuccess) {
-      return null;
-    }
+    if (!groupsRes.isSuccess || !membersRes.isSuccess) return null;
 
     const groups = (groupsRes.result || []).filter(
       (g) => g.GroupAssessmentID === assessmentId
     );
-    const members = (membersRes.result || []).filter(
-      (m) =>
-        m.GroupmemberGroupName &&
-        groups.some((g) => g.GroupID === m.GroupmemberGroupID)
+    const members = (membersRes.result || []).filter((m) =>
+      groups.some((g) => g.GroupID === m.GroupmemberGroupID)
     );
 
     const myMembership = members.find(
@@ -76,37 +58,37 @@ function Assessment() {
     if (!myGroup) return null;
 
     const memberRecords = members.filter(
-  (m) => m.GroupmemberGroupID === myGroup.GroupID
-);
+      (m) => m.GroupmemberGroupID === myGroup.GroupID
+    );
 
-return {
-  groupName: myGroup.GroupName,
-  members: memberRecords.map((m) => {
-    const u = Array.isArray(allUsers)
-      ? allUsers.find((uu) => uu.UserID === m.GroupmemberUserID)
-      : null;
-
-    if (u) {
+    const enrichedMembers = memberRecords.map((m) => {
+      const user = allUsers.find((u) => u.UserID === m.GroupmemberUserID);
+      if (user) {
+        return {
+          UserID: user.UserID,
+          UserFirstname: user.UserFirstname,
+          UserLastname: user.UserLastname,
+          UserImageURL: user.UserImageURL || "",
+        };
+      }
+      const parts = (m.GroupmemberUserName || "").trim().split(" ");
       return {
-        UserID: u.UserID,
-        UserFirstname: u.UserFirstname,
-        UserLastname: u.UserLastname,
-        UserImageURL: u.UserImageURL || "",
+        UserID: m.GroupmemberUserID,
+        UserFirstname: parts[0] || m.GroupmemberUserName,
+        UserLastname: parts.slice(1).join(" ") || "",
+        UserImageURL: "",
       };
-    }
+    });
 
-    const [first, ...rest] = (m.GroupmemberUserName || "").split(" ");
     return {
-      UserID: m.GroupmemberUserID,
-      UserFirstname: first || m.GroupmemberUserName,
-      UserLastname: rest.join(" "),
-      UserImageURL: "",
+      groupName: myGroup.GroupName,
+      members: enrichedMembers,
     };
-  }),
-};}
+  };
 
   useEffect(() => {
-    if (!assessments || loggedInUser.UserUserTypeID !== 2) return;
+    if (!assessments || loggedInUser.UserUserTypeID !== 2 || !allUsers?.length)
+      return;
 
     let isCancelled = false;
 
@@ -134,7 +116,7 @@ return {
     return () => {
       isCancelled = true;
     };
-  }, [assessments, loggedInUser.UserID, loggedInUser.UserUserTypeID]);
+  }, [assessments, loggedInUser.UserUserTypeID, loggedInUser.UserID, allUsers]);
 
   const handleAdd = () => {
     setInitialValues(null);
@@ -151,20 +133,12 @@ return {
     setIsReadOnly(true);
     openForm("View Assessment Details");
   };
-
   const handleDelete = async (assessment) => {
-    if (window.confirm("Are you sure you want to delete this assessment?")) {
-      const result = await API.delete(
-        `/assessments/${assessment.AssessmentID}`
-      );
-      if (result.isSuccess) {
-        await loadAssessments(assessmentEndpoint);
-      } else {
-        alert(result.message);
-      }
-    }
+    if (!window.confirm("Are you sure you want to delete this assessment?")) return;
+    const result = await API.delete(`/assessments/${assessment.AssessmentID}`);
+    if (result.isSuccess) await loadAssessments(assessmentEndpoint);
+    else alert(result.message);
   };
-
   const handleSuccess = async () => {
     closeForm();
     await loadAssessments(assessmentEndpoint);
@@ -172,11 +146,7 @@ return {
 
   const openGroupForAssessment = (assessmentId) => {
     const g = studentGroups[assessmentId];
-    if (g) {
-      setSelectedGroup(g);
-    } else {
-      setSelectedGroup(null);
-    }
+    setSelectedGroup(g);
     setShowGroupModal(true);
   };
 
@@ -186,11 +156,7 @@ return {
 
       {loggedInUser.UserUserTypeID === 1 && (
         <Action.Tray>
-          <Action.Add
-            showText
-            buttonText="Add Assessment"
-            onClick={handleAdd}
-          />
+          <Action.Add showText buttonText="Add Assessment" onClick={handleAdd} />
         </Action.Tray>
       )}
 
@@ -209,6 +175,8 @@ return {
         <p>{loadingAssessmentsMessage}</p>
       ) : assessments.length > 0 ? (
         assessments.map((assessment) => {
+          const myGroup = studentGroups[assessment.AssessmentID] || null;
+
           return (
             <div className="assessmentCard" key={assessment.AssessmentID}>
               <p className="assessmentName">{assessment.AssessmentName}</p>
@@ -225,9 +193,7 @@ return {
                   <Action.DefaultAction
                     showText
                     buttonText="View Group"
-                    onClick={() =>
-                      openGroupForAssessment(assessment.AssessmentID)
-                    }
+                    onClick={() => openGroupForAssessment(assessment.AssessmentID)}
                   />
                 </>
               )}
@@ -266,31 +232,31 @@ return {
         <p>No assessment found for this module</p>
       )}
 
-      {/* Student Group Modal */}
-      <Modal
-        show={showGroupModal}
-        title={selectedGroup?.groupName || "My Group"}
-      >
+      <Modal show={showGroupModal} title={selectedGroup?.groupName || "My Group"}>
         {selectedGroup ? (
           <div className="group-container published">
             <div className="group-header">
               <h3>{selectedGroup.groupName}</h3>
             </div>
             <div className="group-droppable-area">
-              {selectedGroup.members.map((student) => (
-                <div key={student.UserID} className="student-card">
-                  {student.UserImageURL ? (
-                    <img
-                      src={student.UserImageURL}
-                      alt={`${student.UserFirstname} ${student.UserLastname}`}
-                      className="student-avatar"
-                    />
-                  ) : null}
-                  <p>
-                    {student.UserFirstname} {student.UserLastname}
-                  </p>
-                </div>
-              ))}
+              {selectedGroup.members.length ? (
+                selectedGroup.members.map((student) => (
+                  <div key={student.UserID} className="student-card">
+                    {student.UserImageURL && (
+                      <img
+                        src={student.UserImageURL}
+                        alt={`${student.UserFirstname} ${student.UserLastname}`}
+                        className="student-avatar"
+                      />
+                    )}
+                    <p>
+                      {student.UserFirstname} {student.UserLastname}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p>No students assigned yet.</p>
+              )}
             </div>
           </div>
         ) : (
