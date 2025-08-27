@@ -67,6 +67,12 @@
   }
 }
 
+.group-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px; /* Adds space between the title and the button */
+}
+
 .group-container.scrollable {
   max-height: 80vh; 
   display: flex;
@@ -127,4 +133,21 @@
     border-radius: 5px;
     padding: 20px;
     text-align: center;
+}
+
+.disband-btn {
+  background-color: #f44336; /* Red */
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  /* margin-top: 10px; */ /* Removed from here */
+  border-radius: 5px;
+  
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #d32f2f; /* Darker red on hover */
+  }
 }

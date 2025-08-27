@@ -469,15 +469,6 @@ const publishedStudentIDs = new Set(
               >
                 <div className="group-header">
                   <h3>{`Group ${index + 1}`}</h3>
-                  <div className="group-actions">
-                    <button
-                      type="button"
-                      className="disband-btn"
-                      onClick={() => handleDisbandGroup(key)}
-                    >
-                      Disband
-                    </button>
-                  </div>
                 </div>
                 <div className="group-droppable-area">
                   {groups[key].length ? (
@@ -503,6 +494,15 @@ const publishedStudentIDs = new Set(
                       Drop students here
                     </div>
                   )}
+                </div>
+                <div className="group-actions">
+                  <button
+                    type="button"
+                    className="disband-btn"
+                    onClick={() => handleDisbandGroup(key)}
+                  >
+                    Disband
+                  </button>
                 </div>
               </Droppable>
             ))}
