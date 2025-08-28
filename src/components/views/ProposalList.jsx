@@ -33,6 +33,7 @@ function ProposalList({
       (invite) =>
         invite.ProposerID === loggedInUser.UserID &&
         invite.ProposalConfirmationID !== 1 &&
+        invite.ProposalConfirmationID !== 2 &&
         invite.ProposalAssessmentID === Number(selectedAssessmentID)
     )
     .map((invite) => {
