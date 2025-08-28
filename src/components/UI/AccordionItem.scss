@@ -3,6 +3,8 @@
   border: 1px solid #ddd;
   border-radius: 4px;
   overflow: hidden;
+  width: 100%;      
+  min-width: 500px;      
 }
 
 .accordion-header {
@@ -13,11 +15,10 @@
   background-color: #f7f7f7;
   cursor: pointer;
   transition: background-color 0.3s;
-
   &:hover {
     background-color: #eaeaea;
   }
-  
+
   &.expanded {
     background-color: #e3e3e3;
   }

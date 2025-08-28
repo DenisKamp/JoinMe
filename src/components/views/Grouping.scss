@@ -28,12 +28,14 @@
   display: flex;
   gap: 20px;
   align-items: flex-start;
+  
 }
 
 // Left side panel
 .students-pane {
   flex: 1;
   max-width: 320px;
+  
 }
 
 // Right side panel
@@ -95,6 +97,7 @@
     border-radius: 5px;
     background-color: #f9f9f9;
     padding: 10px;
+    
 }
 
 .student-card {

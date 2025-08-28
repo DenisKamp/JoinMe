@@ -4,12 +4,20 @@ import "../../views/Grouping.scss";
 function ProposalArray({ allUsers, proposalGroups, handleDrop, publishedStudentIDs = new Set() }) {
 
   const proposalGroupsWithStudents = proposalGroups
-    .map(group =>
-      group
+    .map(group => {
+      // Map IDs -> student objects
+      const students = group
         .map(studentId => allUsers.find(s => s.UserID === studentId))
         .filter(Boolean)
-        .filter(s => !publishedStudentIDs.has(s.UserID))
-    )
+        .filter(s => !publishedStudentIDs.has(s.UserID));
+
+      // Deduplicate by UserID
+      const uniqueStudents = Array.from(
+        new Map(students.map(s => [s.UserID, s])).values()
+      );
+
+      return uniqueStudents;
+    })
     .filter(group => group.length > 0);
 
   if (!proposalGroupsWithStudents.length) return null;
