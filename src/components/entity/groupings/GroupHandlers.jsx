@@ -1,3 +1,5 @@
+// handlers.js
+
 export function dropHandler({
   groups,
   allUsers,
@@ -71,7 +73,10 @@ export function dropHandler({
       }));
     }
   };
+
+  return { handleDrop };
 }
+
 export function publishGroupsHandler({
   isPublishing,
   setIsPublishing,
@@ -189,7 +194,8 @@ export function publishGroupsHandler({
 
     await fetchGroupsAndMembers();
   };
-  if (isLoading) return <h1>Loading Grouping Information...</h1>;
+
+  return { handlePublishGroups };
 }
 
 export function addNewGroupHandler({ setGroups }) {
@@ -197,14 +203,17 @@ export function addNewGroupHandler({ setGroups }) {
     const newGroupName = `group${Date.now()}`;
     setGroups((prev) => ({ ...prev, [newGroupName]: [] }));
   };
+
+  return { handleAddNewGroup };
 }
 
 export function disbandGroupHandler({ setGroups }) {
   const handleDisbandGroup = (groupKey) => {
     setGroups((prev) => {
-      const groupMembers = prev[groupKey] || [];
       const { [groupKey]: _, ...rest } = prev;
       return rest;
     });
   };
+
+  return { handleDisbandGroup };
 }

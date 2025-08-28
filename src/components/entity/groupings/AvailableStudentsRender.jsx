@@ -1,6 +1,6 @@
 import { Droppable, Draggable } from "../../UI/DragAndDrop.jsx";
 
-function AvailableStudentsRender({ handleDrop, availableStudents = [] }) {
+function AvailableStudentsRender({ handleDrop, availableStudents }) {
   return (
     <Droppable
       id="available"

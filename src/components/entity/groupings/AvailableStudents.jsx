@@ -58,6 +58,5 @@ function AvailableStudents({
 
     setProposalGroups(Object.values(groupedProposals));
   }, [selectedWorkshopId, allProposals, moduleMembers, AssessmentID]);
-  return availableStudents;
 }
 export default AvailableStudents;

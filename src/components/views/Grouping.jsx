@@ -56,31 +56,64 @@ function Grouping() {
     useEffect,
   });
 
-  const availableStudents = AvailableStudents({
-    selectedWorkshopId,
-    moduleMembers,
-    groups,
-    publishedGroups,
-    proposalGroups,
-    setProposalGroups,
-    allUsers,
-    allProposals,
-    AssessmentID,
-    useEffect,
-  });
+  const availableStudents = (() => {
+    if (!selectedWorkshopId || !moduleMembers.length) return [];
 
-  const handleDrop = dropHandler({
+    const workshopStudentIDs = moduleMembers
+      .filter((m) => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
+      .map((m) => m.ModulememberUserID);
+
+    const assignedStudentIDs = new Set([
+      ...Object.values(groups)
+        .flat()
+        .map((s) => s.UserID),
+      ...publishedGroups.flatMap((g) => g.members.map((s) => s.UserID)),
+      ...proposalGroups.flat().map((id) => Number(id)),
+    ]);
+
+    return workshopStudentIDs
+      .filter((id) => !assignedStudentIDs.has(id))
+      .map((id) => allUsers.find((user) => user.UserID === id))
+      .filter(Boolean);
+  })();
+
+  useEffect(() => {
+    if (!selectedWorkshopId || !moduleMembers.length) {
+      setProposalGroups([]);
+      return;
+    }
+
+    const workshopStudentIDs = moduleMembers
+      .filter((m) => m.ModulememberWorkshopID.toString() === selectedWorkshopId)
+      .map((m) => m.ModulememberUserID);
+
+    const acceptedProposals = allProposals.filter(
+      (p) =>
+        p.ProposalAssessmentID.toString() === AssessmentID &&
+        workshopStudentIDs.includes(p.ProposerID) &&
+        workshopStudentIDs.includes(p.ProposeeID) &&
+        p.ProposalConfirmationID === 1
+    );
+
+    const groupedProposals = {};
+    acceptedProposals.forEach((p) => {
+      if (!groupedProposals[p.ProposerID])
+        groupedProposals[p.ProposerID] = [p.ProposerID];
+      groupedProposals[p.ProposerID].push(p.ProposeeID);
+    });
+
+    setProposalGroups(Object.values(groupedProposals));
+  }, [selectedWorkshopId, allProposals, moduleMembers, AssessmentID]);
+
+  const { handleAddNewGroup } = addNewGroupHandler({ setGroups });
+  const { handleDisbandGroup } = disbandGroupHandler({ setGroups });
+  const { handleDrop } = dropHandler({
     groups,
     allUsers,
     setProposalGroups,
     setGroups,
   });
-
-  const handleAddNewGroup = addNewGroupHandler({ setGroups });
-
-  const handleDisbandGroup = disbandGroupHandler({ setGroups });
-
-  const handlePublishGroups = publishGroupsHandler({
+  const { handlePublishGroups } = publishGroupsHandler({
     isPublishing,
     setIsPublishing,
     groups,
@@ -142,38 +175,10 @@ function Grouping() {
         <div className="grouping-workspace">
           {/* Available Students */}
           <div className="students-pane">
-            <Droppable
-              id="available"
-              onDrop={handleDrop}
-              className="group-container full-height scrollable"
-            >
-              <h3>Available Students</h3>
-              <div className="group-droppable-area scrollable-content">
-                {availableStudents.length ? (
-                  availableStudents.map((student) => (
-                    <Draggable
-                      key={student.UserID}
-                      id={student.UserID.toString()}
-                      sourceContainerId="available"
-                      className="student-card"
-                    >
-                      <img
-                        src={student.UserImageURL}
-                        alt={student.UserFirstname}
-                        className="student-avatar"
-                      />
-                      <p>
-                        {student.UserFirstname} {student.UserLastname}
-                      </p>
-                    </Draggable>
-                  ))
-                ) : (
-                  <div className="empty-group-placeholder">
-                    No students available
-                  </div>
-                )}
-              </div>
-            </Droppable>
+            <AvailableStudentsRender
+              handleDrop={handleDrop}
+              availableStudents={availableStudents}
+            />
           </div>
 
           {/* Proposal Groups */}
@@ -190,15 +195,12 @@ function Grouping() {
 
           {/* Draft Groups */}
           <div className="groups-pane">
-            {Object.keys(groups).map((key, index) => (
-              <DraftGroupsRender
-                key={key}
-                handleDrop={handleDrop}
-                index={index}
-                groups={groups}
-                handleDisbandGroup={handleDisbandGroup}
-              />
-            ))}
+            <DraftGroupsRender
+              Object={Object}
+              handleDrop={handleDrop}
+              groups={groups}
+              handleDisbandGroup={handleDisbandGroup}
+            />
           </div>
 
           {/* Published Groups */}
