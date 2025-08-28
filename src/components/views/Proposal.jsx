@@ -183,7 +183,7 @@ function Proposal() {
   // View..............................
   if (proposalDeadline && today > proposalDeadline) {
     return (
-      <h1>Submission date has passed. You can no longer submit proposals.</h1>
+      <h1>Proposal deadline has passed. You can no longer submit proposals.</h1>
     );
   }
   return (
