@@ -12,8 +12,16 @@
 }
 
 .workshop-selector {
-  label { margin-right: 10px; font-weight: 500; }
-  select { padding: 8px 12px; border-radius: 5px; border: 1px solid #ccc; font-size: 1rem; }
+  label {
+    margin-right: 10px;
+    font-weight: 500;
+  }
+  select {
+    padding: 8px 12px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+  }
 }
 
 .selection-prompt {
@@ -40,8 +48,8 @@
 
 // Right side panel
 .groups-pane {
-  flex: 3;
   display: flex;
+  flex: 2;
   flex-wrap: wrap;
   gap: 20px;
 }
@@ -76,7 +84,10 @@
 }
 
 .group-container.scrollable {
-  max-height: 80vh; 
+  position: fixed;
+  position-area: left;
+  max-height: 600px;
+  max-width: 300px;
   display: flex;
   flex-direction: column;
 }
@@ -85,19 +96,16 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  max-height: calc(80vh - 60px); 
-  padding-right: 8px; 
+  max-height: calc(80vh - 60px);
+  padding-right: 8px;
 }
 
-
-
 .group-droppable-area {
-    min-height: 150px;
-    flex-grow: 1;
-    border-radius: 5px;
-    background-color: #f9f9f9;
-    padding: 10px;
-    
+  min-height: 150px;
+  flex-grow: 1;
+  border-radius: 5px;
+  background-color: #f9f9f9;
+  padding: 10px;
 }
 
 .student-card {
@@ -126,16 +134,16 @@
 }
 
 .empty-group-placeholder {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    min-height: 100px;
-    color: #999;
-    border: 2px dashed #ccc;
-    border-radius: 5px;
-    padding: 20px;
-    text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  min-height: 100px;
+  color: #999;
+  border: 2px dashed #ccc;
+  border-radius: 5px;
+  padding: 20px;
+  text-align: center;
 }
 
 .disband-btn {
@@ -145,7 +153,7 @@
   padding: 8px 12px;
   /* margin-top: 10px; */ /* Removed from here */
   border-radius: 5px;
-  
+
   cursor: pointer;
   font-weight: 500;
   transition: background-color 0.2s ease;
